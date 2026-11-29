@@ -1,0 +1,13 @@
+specs/
+├── core/                       # Source of Truth (cả team nhìn vào đây)
+│   ├── 00-overview.md          # Scope MVP vs Phase 2, minSdk, tech stack
+│   ├── 01-architecture.md      # Tách Engine/UI, Game Loop, State Machine
+│   ├── 02-contracts.md         # Interface & dữ liệu giao tiếp giữa các module
+│   └── 03-models-constants.md  # Entity chung & bảng thông số cân bằng game
+│
+├── changes/                    # Spec cho từng nhánh code song song (không đánh số)
+│   ├── _template.md            # Mẫu chuẩn để copy khi tạo task mới
+│   ├── feat-grid-movement.md
+│   ├── feat-traffic-lane.md
+│   ├── feat-river-lane.md
+│   └── ui-hud-gameover.md
