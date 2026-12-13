@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import com.example.crossychicken.data.HighScoreStore
+import com.example.crossychicken.data.SoundManager
 import com.example.crossychicken.game.model.LaneType
 import kotlin.math.abs
 
@@ -27,6 +28,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
     private val engine = GameEngine()
     private val store = HighScoreStore(context)
+    private val sounds = SoundManager(context)
     private var best = store.best
     private var newRecord = false
     private var scoreSaved = false
@@ -34,7 +36,16 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     private var downX = 0f
     private var downY = 0f
 
-    init { holder.addCallback(this) }
+    init {
+        holder.addCallback(this)
+        engine.onEvent = { event ->
+            when (event) {
+                GameEvent.HOP -> sounds.playHop()
+                GameEvent.HIT -> sounds.playHit()
+                GameEvent.SPLASH -> sounds.playSplash()
+            }
+        }
+    }
 
     override fun surfaceCreated(holder: SurfaceHolder) = resume()
     override fun surfaceChanged(h: SurfaceHolder, f: Int, w: Int, hgt: Int) {}
@@ -53,6 +64,12 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     }
 
     fun move(dir: Direction) = engine.queueMove(dir)
+
+    var soundEnabled: Boolean
+        get() = sounds.enabled
+        set(value) { sounds.enabled = value }
+
+    fun release() = sounds.release()
 
     override fun run() {
         if (gamePaused) Thread.sleep(33)

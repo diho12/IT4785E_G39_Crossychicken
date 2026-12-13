@@ -11,6 +11,7 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 enum class Direction { UP, DOWN, LEFT, RIGHT }
+enum class GameEvent { HOP, HIT, SPLASH }
 
 class GameEngine {
     val cols = 9
@@ -21,6 +22,7 @@ class GameEngine {
     var bestRow = 0
     var alive = true
         private set
+    var onEvent: ((GameEvent) -> Unit)? = null
 
     private val span = cols + 4f                // movers live in x range [-3, cols+1)
     private val inputQueue = ConcurrentLinkedQueue<Direction>()
@@ -127,6 +129,7 @@ class GameEngine {
 
     private fun applyMove(dir: Direction) {
         val rowBefore = playerRow
+        val xBefore = playerX
         val col = playerX.roundToInt()
 
         when (dir) {
@@ -141,6 +144,8 @@ class GameEngine {
                 if (!isBlocked(playerRow, nx.roundToInt())) playerX = nx
             }
         }
+
+        if (playerRow != rowBefore || playerX != xBefore) onEvent?.invoke(GameEvent.HOP)
 
         // on land the chicken snaps back to the grid; on rivers it stays where the log put it
         if (lanes[playerRow]?.type != LaneType.RIVER) {
@@ -185,6 +190,11 @@ class GameEngine {
         return playerX < -0.5f || playerX > cols - 0.5f
     }
 
+    private fun die(event: GameEvent) {
+        alive = false
+        onEvent?.invoke(event)
+    }
+
     fun update(rawDt: Float, visibleRows: Int) {
         if (resetRequested) { resetRequested = false; reset() }
         val dt = min(rawDt, 0.05f)
@@ -202,8 +212,11 @@ class GameEngine {
         ensureLanes(cameraRow.toInt() + visibleRows + 5)
         moveObjects(dt)
 
-        if (hitByCar() || riverKills(dt)) alive = false
-        if (playerRow < cameraRow - 0.9f) alive = false          // fell behind the camera
+        when {
+            hitByCar() -> die(GameEvent.HIT)
+            riverKills(dt) -> die(GameEvent.SPLASH)
+            playerRow < cameraRow - 0.9f -> die(GameEvent.HIT)   // fell behind the camera
+        }
 
         if (started) cameraRow += min(1.2f, 0.4f + bestRow * 0.005f) * dt   // rows/second
         val target = (bestRow - 3).toFloat()

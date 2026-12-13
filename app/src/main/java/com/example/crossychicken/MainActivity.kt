@@ -41,10 +41,12 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var gameView: GameView
     private var screen by mutableStateOf(Screen.START)
+    private var soundOn by mutableStateOf(true)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         gameView = GameView(this)
+        soundOn = gameView.soundEnabled
 
         setContent {
             MaterialTheme {
@@ -56,12 +58,14 @@ class MainActivity : ComponentActivity() {
                     AndroidView(factory = { gameView }, modifier = Modifier.fillMaxSize())
 
                     when (screen) {
-                        Screen.START -> StartScreen(best = gameView.highScore(), onPlay = ::play)
+                        Screen.START -> StartScreen(
+                            best = gameView.highScore(), soundOn = soundOn,
+                            onToggleSound = ::toggleSound, onPlay = ::play
+                        )
                         Screen.PLAYING -> PauseButton(onClick = ::pauseGame)
                         Screen.PAUSED -> PauseMenu(
-                            onResume = ::resumeGame,
-                            onRestart = ::play,
-                            onMainMenu = ::toMenu
+                            soundOn = soundOn, onToggleSound = ::toggleSound,
+                            onResume = ::resumeGame, onRestart = ::play, onMainMenu = ::toMenu
                         )
                     }
                 }
@@ -75,6 +79,11 @@ class MainActivity : ComponentActivity() {
     private fun pauseGame() { gameView.gamePaused = true; screen = Screen.PAUSED }
     private fun resumeGame() { gameView.gamePaused = false; screen = Screen.PLAYING }
     private fun toMenu() { gameView.gamePaused = true; screen = Screen.START }
+    private fun toggleSound() { soundOn = !soundOn; gameView.soundEnabled = soundOn }
+    override fun onDestroy() {
+        super.onDestroy()
+        gameView.release()
+    }
 
     // ---------- keyboard (WASD / arrows) ----------
 
@@ -109,7 +118,7 @@ class MainActivity : ComponentActivity() {
 // ---------- Compose UI ----------
 
 @Composable
-private fun StartScreen(best: Int, onPlay: () -> Unit) {
+private fun StartScreen(best: Int, soundOn: Boolean, onToggleSound: () -> Unit, onPlay: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().background(Color(0xFF7CCB5B)),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -120,6 +129,10 @@ private fun StartScreen(best: Int, onPlay: () -> Unit) {
         Text("Best: $best", fontSize = 20.sp, color = Color.White)
         Spacer(Modifier.height(32.dp))
         Button(onClick = onPlay) { Text("Play", fontSize = 22.sp) }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = onToggleSound) {
+            Text(if (soundOn) "Sound: On" else "Sound: Off", color = Color.White)
+        }
     }
 }
 
@@ -137,12 +150,15 @@ private fun PauseButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun PauseMenu(onResume: () -> Unit, onRestart: () -> Unit, onMainMenu: () -> Unit) {
+private fun PauseMenu(
+    soundOn: Boolean, onToggleSound: () -> Unit,
+    onResume: () -> Unit, onRestart: () -> Unit, onMainMenu: () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xAA000000))
-            .clickable(onClick = {}),                // blocks taps from reaching the game
+            .clickable(onClick = {}),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -151,6 +167,10 @@ private fun PauseMenu(onResume: () -> Unit, onRestart: () -> Unit, onMainMenu: (
             Button(onClick = onResume, modifier = Modifier.width(200.dp)) { Text("Resume") }
             Spacer(Modifier.height(12.dp))
             Button(onClick = onRestart, modifier = Modifier.width(200.dp)) { Text("Restart") }
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(onClick = onToggleSound, modifier = Modifier.width(200.dp)) {
+                Text(if (soundOn) "Sound: On" else "Sound: Off", color = Color.White)
+            }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = onMainMenu, modifier = Modifier.width(200.dp)) {
                 Text("Main Menu", color = Color.White)
