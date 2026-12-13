@@ -1,67 +1,171 @@
 package com.example.crossychicken.game
 
+import com.example.crossychicken.game.model.Car
+import com.example.crossychicken.game.model.WoodLog
 import com.example.crossychicken.game.model.Lane
 import com.example.crossychicken.game.model.LaneType
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 enum class Direction { UP, DOWN, LEFT, RIGHT }
 
 class GameEngine {
     val cols = 9
-    val lanes = HashMap<Int, Lane>()           // row -> lane
+    val lanes = HashMap<Int, Lane>()
     var cameraRow = 0f
     var playerRow = 0
-    var playerCol = cols / 2
-    var bestRow = 0                             // score = furthest row reached
+    var playerX = (cols / 2).toFloat()          // left edge in cells; fractional while on a log
+    var bestRow = 0
+    var alive = true
+        private set
 
+    private val span = cols + 4f                // movers live in x range [-3, cols+1)
     private val inputQueue = ConcurrentLinkedQueue<Direction>()
     private var generatedUpTo = -1
     private var runType = LaneType.GRASS
     private var runLeft = 0
+    private var deadTimer = 0f
+    private var started = false
 
-    /** Called from the UI thread; the game thread consumes it in update(). */
+    /** Called from the UI thread; consumed on the game thread in update(). */
     fun queueMove(dir: Direction) { inputQueue.add(dir) }
 
+    fun reset() {
+        started = false
+        lanes.clear()
+        generatedUpTo = -1
+        runType = LaneType.GRASS
+        runLeft = 0
+        cameraRow = 0f
+        playerRow = 0
+        playerX = (cols / 2).toFloat()
+        bestRow = 0
+        deadTimer = 0f
+        alive = true
+    }
+
+    // ---------- lane generation ----------
+
     private fun nextType(row: Int): LaneType {
-        if (row <= 2) return LaneType.GRASS     // safe start area
+        if (row <= 2) return LaneType.GRASS
         if (runLeft <= 0) {
             runType = LaneType.values().random()
-            runLeft = Random.nextInt(1, 4)      // 1-3 lanes of the same type
+            runLeft = Random.nextInt(1, 4)
         }
         runLeft--
         return runType
     }
 
+    private fun createLane(row: Int): Lane {
+        val type = nextType(row)
+        val dir = if (Random.nextBoolean()) 1f else -1f
+        return when (type) {
+            LaneType.ROAD -> {
+                val speed = dir * (1.5f + Random.nextFloat() * 2.5f)    // 1.5..4 cells/s
+                val count = Random.nextInt(2, 4)
+                val length = if (Random.nextBoolean()) 1.5f else 2f
+                val gap = span / count
+                val cars = List(count) { i -> Car(-3f + i * gap + Random.nextFloat(), length) }
+                Lane(row, type, speed, cars = cars)
+            }
+            LaneType.RIVER -> {
+                val speed = dir * (1f + Random.nextFloat() * 1.5f)      // 1..2.5 cells/s
+                val count = 3
+                val length = 2f + Random.nextInt(0, 2)                  // 2 or 3 cells
+                val gap = span / count
+                val offset = Random.nextFloat() * gap
+                val logs = List(count) { i -> WoodLog(-3f + offset + i * gap, length) }
+                Lane(row, type, speed, logs = logs)
+            }
+            LaneType.GRASS -> Lane(row, type)
+        }
+    }
+
     private fun ensureLanes(untilRow: Int) {
         while (generatedUpTo < untilRow) {
             generatedUpTo++
-            lanes[generatedUpTo] = Lane(generatedUpTo, nextType(generatedUpTo))
+            lanes[generatedUpTo] = createLane(generatedUpTo)
         }
     }
+
+    // ---------- gameplay ----------
 
     private fun applyMove(dir: Direction) {
         when (dir) {
             Direction.UP -> playerRow++
             Direction.DOWN -> playerRow = max(0, playerRow - 1)
-            Direction.LEFT -> playerCol = max(0, playerCol - 1)
-            Direction.RIGHT -> playerCol = min(cols - 1, playerCol + 1)
+            Direction.LEFT -> playerX = (playerX - 1f).coerceIn(0f, cols - 1f)
+            Direction.RIGHT -> playerX = (playerX + 1f).coerceIn(0f, cols - 1f)
+        }
+        // on land the chicken snaps back to the grid; on rivers it stays where the log put it
+        if (lanes[playerRow]?.type != LaneType.RIVER) {
+            playerX = playerX.roundToInt().coerceIn(0, cols - 1).toFloat()
         }
         bestRow = max(bestRow, playerRow)
+        if (dir == Direction.UP) started = true
     }
 
-    fun update(dt: Float, visibleRows: Int) {
+    private fun moveObjects(dt: Float) {
+        for (lane in lanes.values) {
+            when (lane.type) {
+                LaneType.ROAD -> for (car in lane.cars) car.x = wrap(car.x + lane.speed * dt, lane.speed)
+                LaneType.RIVER -> for (log in lane.logs) log.x = wrap(log.x + lane.speed * dt, lane.speed)
+                LaneType.GRASS -> {}
+            }
+        }
+    }
+
+    private fun wrap(x: Float, speed: Float): Float = when {
+        speed > 0 && x >= cols + 1 -> x - span
+        speed < 0 && x < -3f -> x + span
+        else -> x
+    }
+
+    private fun hitByCar(): Boolean {
+        val lane = lanes[playerRow] ?: return false
+        if (lane.type != LaneType.ROAD) return false
+        val margin = 0.1f
+        return lane.cars.any { car ->
+            car.x + margin < playerX + 1 && car.x + car.length - margin > playerX
+        }
+    }
+
+    /** Carries the chicken on its log. Returns true if it drowned or was carried off-screen. */
+    private fun riverKills(dt: Float): Boolean {
+        val lane = lanes[playerRow] ?: return false
+        if (lane.type != LaneType.RIVER) return false
+        val center = playerX + 0.5f
+        lane.logs.firstOrNull { center >= it.x && center <= it.x + it.length } ?: return true
+        playerX += lane.speed * dt
+        return playerX < -0.5f || playerX > cols - 0.5f
+    }
+
+    fun update(rawDt: Float, visibleRows: Int) {
+        val dt = min(rawDt, 0.05f)
+
+        if (!alive) {
+            deadTimer += dt
+            var tapped = false
+            while (inputQueue.poll() != null) tapped = true
+            if (tapped && deadTimer > 0.5f) reset()
+            return
+        }
+
         while (true) applyMove(inputQueue.poll() ?: break)
 
         ensureLanes(cameraRow.toInt() + visibleRows + 5)
+        moveObjects(dt)
 
-        // camera eases toward (furthest row - 3)
+        if (hitByCar() || riverKills(dt)) alive = false
+        if (playerRow < cameraRow - 0.9f) alive = false          // fell behind the camera
+
+        if (started) cameraRow += min(1.2f, 0.4f + bestRow * 0.005f) * dt   // rows/second
         val target = (bestRow - 3).toFloat()
         if (target > cameraRow) cameraRow += (target - cameraRow) * min(1f, 8f * dt)
 
-        // drop lanes far behind the camera
         lanes.keys.removeAll { it < cameraRow.toInt() - 5 }
     }
 }
