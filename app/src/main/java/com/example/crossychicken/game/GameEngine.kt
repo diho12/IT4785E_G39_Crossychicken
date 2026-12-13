@@ -27,15 +27,22 @@ class GameEngine {
     private var generatedUpTo = -1
     private var runType = LaneType.GRASS
     private var runLeft = 0
+    private val maxGrassRows = 5
+    private var grassStreak = 0
     private var deadTimer = 0f
+    @Volatile private var resetRequested = false
     private var started = false
 
     /** Called from the UI thread; consumed on the game thread in update(). */
     fun queueMove(dir: Direction) { inputQueue.add(dir) }
 
+    fun requestReset() { resetRequested = true }
+
     fun reset() {
+        inputQueue.clear()
         started = false
         lanes.clear()
+        grassStreak = 0
         generatedUpTo = -1
         runType = LaneType.GRASS
         runLeft = 0
@@ -50,13 +57,23 @@ class GameEngine {
     // ---------- lane generation ----------
 
     private fun nextType(row: Int): LaneType {
-        if (row <= 2) return LaneType.GRASS
-        if (runLeft <= 0) {
-            runType = LaneType.values().random()
-            runLeft = Random.nextInt(1, 4)
+        val type: LaneType
+        if (row <= 2) {
+            type = LaneType.GRASS                       // safe start area
+        } else {
+            val grassLimitHit = runType == LaneType.GRASS && grassStreak >= maxGrassRows
+            if (runLeft <= 0 || grassLimitHit) {
+                runType = LaneType.values().random()
+                if (runType == LaneType.GRASS && grassStreak >= maxGrassRows) {
+                    runType = if (Random.nextBoolean()) LaneType.ROAD else LaneType.RIVER
+                }
+                runLeft = Random.nextInt(1, 4)
+            }
+            runLeft--
+            type = runType
         }
-        runLeft--
-        return runType
+        grassStreak = if (type == LaneType.GRASS) grassStreak + 1 else 0
+        return type
     }
 
     private fun createLane(row: Int): Lane {
@@ -144,6 +161,7 @@ class GameEngine {
     }
 
     fun update(rawDt: Float, visibleRows: Int) {
+        if (resetRequested) { resetRequested = false; reset() }
         val dt = min(rawDt, 0.05f)
 
         if (!alive) {

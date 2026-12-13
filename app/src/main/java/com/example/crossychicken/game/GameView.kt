@@ -16,6 +16,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
     private var thread: Thread? = null
     @Volatile private var running = false
+    @Volatile var gamePaused = true
 
     private val paint = Paint()
     private val textPaint = Paint().apply {
@@ -54,6 +55,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     fun move(dir: Direction) = engine.queueMove(dir)
 
     override fun run() {
+        if (gamePaused) Thread.sleep(33)
         var last = System.nanoTime()
         while (running) {
             val now = System.nanoTime()
@@ -65,9 +67,17 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         }
     }
 
+    fun startNewGame() {
+        engine.requestReset()
+        gamePaused = false
+    }
+
+    fun highScore(): Int = store.best
+
     private fun cellSize() = width / engine.cols.toFloat()
 
     private fun update(dt: Float) {
+        if (gamePaused) return
         val visibleRows = (height / cellSize()).toInt() + 2
         engine.update(dt, visibleRows)
 
@@ -155,6 +165,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (gamePaused) return true
         when (e.action) {
             MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y }
             MotionEvent.ACTION_UP -> {
