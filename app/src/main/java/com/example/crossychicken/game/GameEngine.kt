@@ -60,24 +60,28 @@ class GameEngine {
 
     // ---------- lane generation ----------
 
+    private val grassMin = 1
+    private val grassMax = 5          // use this instead of maxGrassRows (or set maxGrassRows = grassMax)
+    private val hazardMin = 1
+    private val hazardMax = 3
+
     private fun nextType(row: Int): LaneType {
-        val type: LaneType
-        if (row <= 2) {
-            type = LaneType.GRASS                       // safe start area
-        } else {
-            val grassLimitHit = runType == LaneType.GRASS && grassStreak >= maxGrassRows
-            if (runLeft <= 0 || grassLimitHit) {
-                runType = LaneType.values().random()
-                if (runType == LaneType.GRASS && grassStreak >= maxGrassRows) {
-                    runType = if (Random.nextBoolean()) LaneType.ROAD else LaneType.RIVER
-                }
-                runLeft = Random.nextInt(1, 4)
+        if (row <= 2) return LaneType.GRASS                 // safe start area
+
+        if (runLeft <= 0) {
+            runType = if (runType == LaneType.GRASS) {
+                if (Random.nextBoolean()) LaneType.ROAD else LaneType.RIVER
+            } else {
+                LaneType.GRASS
             }
-            runLeft--
-            type = runType
+            runLeft = if (runType == LaneType.GRASS) {
+                Random.nextInt(grassMin, grassMax + 1)      // inclusive of grassMax
+            } else {
+                Random.nextInt(hazardMin, hazardMax + 1)
+            }
         }
-        grassStreak = if (type == LaneType.GRASS) grassStreak + 1 else 0
-        return type
+        runLeft--
+        return runType
     }
 
     private fun createLane(row: Int): Lane {
