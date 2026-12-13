@@ -102,10 +102,21 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             val y = height - (r - engine.cameraRow + 1) * cell
 
             when (lane.type) {
-                LaneType.GRASS -> for (c in 0 until engine.cols) {
-                    paint.color = if ((r + c) % 2 == 0) Color.parseColor("#7CCB5B")
-                    else Color.parseColor("#6FBF4F")
-                    canvas.drawRect(c * cell, y, (c + 1) * cell, y + cell, paint)
+                LaneType.GRASS -> {
+                    for (c in 0 until engine.cols) {
+                        paint.color = if ((r + c) % 2 == 0) Color.parseColor("#7CCB5B")
+                        else Color.parseColor("#6FBF4F")
+                        canvas.drawRect(c * cell, y, (c + 1) * cell, y + cell, paint)
+                    }
+                    for (c in lane.obstacles) {
+                        paint.color = Color.parseColor("#5D4037")                       // trunk
+                        canvas.drawRect(
+                            c * cell + cell * 0.42f, y + cell * 0.55f,
+                            c * cell + cell * 0.58f, y + cell * 0.95f, paint
+                        )
+                        paint.color = Color.parseColor("#1B5E20")                       // foliage
+                        canvas.drawCircle(c * cell + cell * 0.5f, y + cell * 0.42f, cell * 0.36f, paint)
+                    }
                 }
                 LaneType.ROAD -> {
                     paint.color = Color.parseColor("#555555")

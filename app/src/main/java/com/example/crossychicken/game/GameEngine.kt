@@ -29,6 +29,7 @@ class GameEngine {
     private var runLeft = 0
     private val maxGrassRows = 5
     private var grassStreak = 0
+    private var prevRowHadObstacles = false
     private var deadTimer = 0f
     @Volatile private var resetRequested = false
     private var started = false
@@ -41,6 +42,7 @@ class GameEngine {
     fun reset() {
         inputQueue.clear()
         started = false
+        prevRowHadObstacles = false
         lanes.clear()
         grassStreak = 0
         generatedUpTo = -1
@@ -81,7 +83,8 @@ class GameEngine {
         val dir = if (Random.nextBoolean()) 1f else -1f
         return when (type) {
             LaneType.ROAD -> {
-                val speed = dir * (1.5f + Random.nextFloat() * 2.5f)    // 1.5..4 cells/s
+                prevRowHadObstacles = false
+                val speed = dir * (1.5f + Random.nextFloat() * 2.5f)
                 val count = Random.nextInt(2, 4)
                 val length = if (Random.nextBoolean()) 1.5f else 2f
                 val gap = span / count
@@ -89,15 +92,24 @@ class GameEngine {
                 Lane(row, type, speed, cars = cars)
             }
             LaneType.RIVER -> {
-                val speed = dir * (1f + Random.nextFloat() * 1.5f)      // 1..2.5 cells/s
+                prevRowHadObstacles = false
+                val speed = dir * (1f + Random.nextFloat() * 1.5f)
                 val count = 3
-                val length = 2f + Random.nextInt(0, 2)                  // 2 or 3 cells
+                val length = 2f + Random.nextInt(0, 2)
                 val gap = span / count
                 val offset = Random.nextFloat() * gap
                 val logs = List(count) { i -> WoodLog(-3f + offset + i * gap, length) }
                 Lane(row, type, speed, logs = logs)
             }
-            LaneType.GRASS -> Lane(row, type)
+            LaneType.GRASS -> {
+                var obstacles = emptySet<Int>()
+                if (row > 2 && !prevRowHadObstacles && Random.nextFloat() < 0.6f) {
+                    val count = Random.nextInt(1, 5)                         // 1..4 trees
+                    obstacles = (0 until cols).shuffled().take(count).toSet()
+                }
+                prevRowHadObstacles = obstacles.isNotEmpty()
+                Lane(row, type, obstacles = obstacles)
+            }
         }
     }
 
@@ -110,19 +122,32 @@ class GameEngine {
 
     // ---------- gameplay ----------
 
+    private fun isBlocked(row: Int, col: Int): Boolean =
+        lanes[row]?.obstacles?.contains(col) == true
+
     private fun applyMove(dir: Direction) {
+        val rowBefore = playerRow
+        val col = playerX.roundToInt()
+
         when (dir) {
-            Direction.UP -> playerRow++
-            Direction.DOWN -> playerRow = max(0, playerRow - 1)
-            Direction.LEFT -> playerX = (playerX - 1f).coerceIn(0f, cols - 1f)
-            Direction.RIGHT -> playerX = (playerX + 1f).coerceIn(0f, cols - 1f)
+            Direction.UP -> if (!isBlocked(playerRow + 1, col)) playerRow++
+            Direction.DOWN -> if (playerRow > 0 && !isBlocked(playerRow - 1, col)) playerRow--
+            Direction.LEFT -> {
+                val nx = (playerX - 1f).coerceIn(0f, cols - 1f)
+                if (!isBlocked(playerRow, nx.roundToInt())) playerX = nx
+            }
+            Direction.RIGHT -> {
+                val nx = (playerX + 1f).coerceIn(0f, cols - 1f)
+                if (!isBlocked(playerRow, nx.roundToInt())) playerX = nx
+            }
         }
+
         // on land the chicken snaps back to the grid; on rivers it stays where the log put it
         if (lanes[playerRow]?.type != LaneType.RIVER) {
             playerX = playerX.roundToInt().coerceIn(0, cols - 1).toFloat()
         }
         bestRow = max(bestRow, playerRow)
-        if (dir == Direction.UP) started = true
+        if (playerRow > rowBefore) started = true        // auto-scroll starts on the first real step forward
     }
 
     private fun moveObjects(dt: Float) {
