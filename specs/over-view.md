@@ -6,37 +6,37 @@
 
 ## 1. Cấu hình Android (SDK)
 
-- **Ngôn ngữ:** Kotlin
-- **`minSdk`:** 24 (Android 7.0) — phủ hầu hết thiết bị thực tế, tương thích tốt với các thư viện Kotlin/Jetpack hiện đại.
-- **`targetSdk` / `compileSdk`:** 35
-- **Màn hình:** Dọc (Portrait)
+- [x] **Ngôn ngữ:** Kotlin
+- [x] **`minSdk`:** 24 (Android 7.0) — phủ hầu hết thiết bị thực tế, tương thích tốt với các thư viện Kotlin/Jetpack hiện đại.
+- [ ] **[Partial]** **`targetSdk` / `compileSdk`:** 35 *(thực tế trong `app/build.gradle.kts` đang cấu hình API `37`)*
+- [x] **Màn hình:** Dọc (Portrait)
 
 ---
 
 ## 2. Tech Stack (Đề xuất tối giản)
 
-| Thành phần | Công nghệ đề xuất | Lý do |
-|---|---|---|
-| **Game Rendering & Loop** | Custom `SurfaceView` + Android `Canvas` | Vẽ 2D theo ô grid trực tiếp, nhẹ, 60fps ổn định, không phụ thuộc thư viện ngoài. |
-| **UI (Menu, HUD, Dialog)** | **Jetpack Compose** *(hoặc XML đơn giản)* | Gọn, dễ làm overlay điểm số / Game Over đè lên màn hình game. |
-| **Lưu trữ dữ liệu** | `SharedPreferences` (hoặc DataStore) | Lưu điểm cao nhất (High Score) và cài đặt âm thanh offline. |
-| **Âm thanh** | `SoundPool` | Phát hiệu ứng âm thanh ngắn (nhảy, va chạm) với độ trễ thấp. |
-| **Kiến trúc** | Single-Activity + State đơn giản | Tách biệt rõ Game Engine (logic + vẽ) và lớp UI hiển thị. |
+| Thành phần | Công nghệ đề xuất | Trạng thái | Ghi chú thực tế |
+|---|---|---|---|
+| **Game Rendering & Loop** | Custom `SurfaceView` + Android `Canvas` | Done | `GameView` chạy vòng lặp ~60fps, vẽ trực tiếp lên `Canvas`. |
+| **UI (Menu, HUD, Dialog)** | **Jetpack Compose** *(hoặc XML đơn giản)* | Partial | `StartScreen`, nút Pause & `PauseMenu` dùng Compose; HUD điểm & `Game Over` hiện vẽ trên `Canvas` của `GameView`. |
+| **Lưu trữ dữ liệu** | `SharedPreferences` (hoặc DataStore) | Done | `HighScoreStore` và `SoundManager` lưu `high_score`, `sound_on` qua `SharedPreferences`. |
+| **Âm thanh** | `SoundPool` | Done | `SoundManager` dùng `SoundPool` cho SFX (`hop.wav`, `hit.wav`, `splash.wav`). |
+| **Kiến trúc** | Single-Activity + State đơn giản | Done | `MainActivity` + `Screen` state tách khỏi `GameEngine`, `GameView` và `data/`. |
 
 ---
 
 ## 3. Phạm vi dự án (Scope)
 
 ### MVP (Phase 1 — Cốt lõi chạy được)
-- Màn hình game 2D chia theo hệ thống **Grid** (ô vuông).
-- Các loại làn đường cơ bản: cỏ (an toàn), đường xe chạy, sông.
-- Nhân vật di chuyển theo từng ô (Tap / Swipe) + camera tự cuộn theo tiến độ.
-- Chướng ngại vật cơ bản (xe, khúc gỗ, vật cản tĩnh) & xử lý va chạm.
-- Tính điểm theo quãng đường tiến lên & lưu **High Score** cục bộ.
-- UI tối giản: Màn hình **Start**, **HUD** (điểm hiện tại), màn hình **Game Over** (chơi lại).
+- [x] Màn hình game 2D chia theo hệ thống **Grid** (ô vuông).
+- [x] Các loại làn đường cơ bản: cỏ (an toàn), đường xe chạy, sông.
+- [x] Nhân vật di chuyển theo từng ô (Tap / Swipe) + camera tự cuộn theo tiến độ *(có thêm hỗ trợ phím WASD / mũi tên)*.
+- [x] Chướng ngại vật cơ bản (xe, khúc gỗ, vật cản tĩnh) & xử lý va chạm.
+- [x] Tính điểm theo quãng đường tiến lên & lưu **High Score** cục bộ.
+- [x] UI tối giản: Màn hình **Start**, **HUD** (điểm hiện tại), màn hình **Game Over** (chơi lại) *(có thêm màn hình Pause)*.
 
 ### Phase 2 (Mở rộng & Hoàn thiện)
-- Âm thanh (SFX nhảy, va chạm, nhạc nền) + nút bật/tắt âm thanh.
-- Thu thập xu (Coins) và hệ thống chọn/mở khóa skin nhân vật.
-- Thêm loại địa hình & chướng ngại vật mới (đường ray tàu hỏa, hiệu ứng thời tiết/ngày-đêm).
-- Cải thiện animation (hiệu ứng nhảy, va chạm) và tối ưu độ khó theo điểm số.
+- [ ] **[Partial]** Âm thanh (SFX nhảy, va chạm, nhạc nền) + nút bật/tắt âm thanh *(đã có SFX `hop`/`hit`/`splash` và nút Sound On/Off; chưa có nhạc nền)*.
+- [ ] Thu thập xu (Coins) và hệ thống chọn/mở khóa skin nhân vật.
+- [ ] Thêm loại địa hình & chướng ngại vật mới (đường ray tàu hỏa, hiệu ứng thời tiết/ngày-đêm).
+- [ ] **[Partial]** Cải thiện animation (hiệu ứng nhảy, va chạm) và tối ưu độ khó theo điểm số *(camera tự cuộn có tăng tốc theo `bestRow`; chưa có animation sprite/nhảy/va chạm và chưa scale tốc độ xe/mật độ vật cản theo điểm)*.
