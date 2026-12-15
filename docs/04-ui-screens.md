@@ -4,7 +4,8 @@
 
 ## F07 – Main Menu + Game Over popup
 
-- [ ] **Trạng thái:** chưa làm  |  **Conflict:** 🟢  |  **Phụ thuộc:** F05
+- [+] **Trạng thái:** Improvable *(đã có đủ luồng `StartScreen`, `PauseMenu` Compose và `Game Over` trên `Canvas`; có thể nâng cấp thêm)*  |  **Conflict:** 🟢  |  **Phụ thuộc:** F05
+- **Cost nâng cấp:** **Thấp (~1–1.5 giờ)** để chuyển `Game Over` từ `Canvas` sang `GameOverDialog` Compose + tách `strings.xml` + `@Preview` *(thấp hơn mức ~3–4 giờ nếu làm kèm màn Shop/HighScores ngay)*.
 
 ### Mục tiêu
 

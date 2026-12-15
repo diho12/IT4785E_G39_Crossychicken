@@ -1,12 +1,13 @@
 # 01 – Core Gameplay (F01, F02)
 
-Phần quyết định game có vui và chạy ổn hay không. Đây là nơi dễ conflict nhất với demo, vì demo nhiều khả năng đã có logic game viết sẵn (có thể nằm ngay trong Composable).
+Phần quyết định game có vui và chạy ổn hay không. Trên bản demo hiện tại, phần lõi gameplay đã được xây dựng sẵn trong `app/src/main/java/com/example/crossychicken/game/` (`GameEngine.kt` và `game/model/`), tách biệt khỏi Compose UI.
 
 ---
 
 ## F01 – Game core thuần Kotlin
 
-- [ ] **Trạng thái:** chưa làm  |  **Conflict:** 🔴  |  **Phụ thuộc:** không
+- [+] **Trạng thái:** Improvable *(lõi gameplay đã xong & chạy ổn trong `GameEngine.kt` + `game/model/`, có thể nâng cấp thêm)*  |  **Conflict:** 🔴  |  **Phụ thuộc:** không
+- **Cost nâng cấp:** **Thấp (~1–2 giờ)** nếu giữ nguyên `GameEngine` và chỉ thêm `Random(seed)` + JUnit tests cho va chạm/nước/điểm *(tiết kiệm hơn nhiều so với phương án tách `World`/`CollisionDetector`/`ScoreCalculator` tốn ~3–5 giờ)*.
 
 ### Mục tiêu
 
@@ -14,107 +15,120 @@ Một tầng logic game độc lập với Android, kiểm thử được bằng
 
 ### Phạm vi
 
-- Mô hình lưới: `Lane` (đường, cỏ, sông, ray tàu), `Cell`, vị trí gà theo hàng/cột.
-- Di chuyển gà theo ô: tiến, lùi, trái, phải; chặn khi gặp vật cản (cây, đá).
-- Va chạm: AABB/hình tròn giữa gà và xe; kiểm tra gà đứng trên gỗ/rùa; chết khi rơi nước.
-- Tính điểm: cộng khi gà đạt hàng xa nhất mới (không cộng khi lùi rồi tiến lại).
-- Điều kiện thua và phát event.
+- [x] Mô hình lưới: `Lane` (`GRASS`, `ROAD`, `RIVER`), `Car`, `WoodLog`, vị trí gà theo `playerRow` / `playerX` *(chưa có `ROAD_RAIL` / ray tàu)*.
+- [x] Di chuyển gà theo ô: tiến, lùi, trái, phải (`Direction`); chặn khi gặp vật cản (cây trên cỏ).
+- [x] Va chạm: `hitByCar()`, đứng trên gỗ `riverKills()`, chết khi rơi nước hoặc tụt sau camera.
+- [x] Tính điểm: `bestRow` = hàng xa nhất đạt được (không cộng lại khi lùi rồi tiến lại).
+- [~] Điều kiện thua và phát event: đã có `onEvent` phát `GameEvent` (`HOP`, `HIT`, `SPLASH`), chưa tách event `ScoreChanged` / `CoinCollected`.
 
-### Công việc
+### Công việc (đối chiếu theo hướng demo)
 
-- [ ] Định nghĩa data model `World`, `Lane`, `Obstacle`, `Chicken`.
-- [ ] `CollisionDetector` (thuần, không dùng `android.graphics.Rect`).
-- [ ] `ScoreCalculator` (điểm = hàng xa nhất đạt được).
-- [ ] `GameEngine.update(dt)` chạy theo fixed timestep và trả về danh sách `GameEvent`.
-- [ ] Unit test: va chạm biên, cộng điểm khi lùi, chết dưới nước, đứng trên gỗ.
+- [x] Định nghĩa model thuần Kotlin (`Lane`, `LaneType`, `Car`, `WoodLog` trong `game/model/` và trạng thái người chơi trong `GameEngine`).
+- [x] Xử lý va chạm thuần Kotlin không dùng `android.graphics.Rect` (`hitByCar`, `riverKills`, `isBlocked` trong `GameEngine`).
+- [x] Tính điểm `bestRow` = hàng xa nhất đạt được.
+- [~] `GameEngine.update(rawDt, visibleRows)` + `onEvent`: đã chạy ổn; cần cân nhắc bổ sung fixed timestep / thêm `ScoreChanged`, `CoinCollected` nếu nối ViewModel (F05).
+- [ ] Unit test đầy đủ: đã có [`GameEngineResponsivenessTest`](../app/src/test/java/com/example/crossychicken/GameEngineResponsivenessTest.kt) (queue input); **còn thiếu** unit test cho va chạm xe, cộng điểm khi lùi, chết dưới nước, đứng trên gỗ, biên map.
 
-### Giao diện công khai (gợi ý)
+### Giao diện hiện tại của Demo (giữ làm chuẩn core)
 
 ```kotlin
-sealed interface GameEvent {
-    data class ScoreChanged(val score: Int) : GameEvent
-    data class CoinCollected(val total: Int) : GameEvent
-    data class ChickenDied(val cause: DeathCause) : GameEvent
-}
+enum class Direction { UP, DOWN, LEFT, RIGHT }
+enum class GameEvent { HOP, HIT, SPLASH }
 
-interface GameEngine {
-    fun handle(action: PlayerAction)          // Move(UP/DOWN/LEFT/RIGHT)
-    fun update(dtSeconds: Float): List<GameEvent>
-    fun snapshot(): WorldSnapshot             // chỉ đọc, dùng cho renderer
+class GameEngine {
+    fun queueMove(dir: Direction)
+    fun requestReset()
+    fun update(rawDt: Float, visibleRows: Int)
+    var onEvent: ((GameEvent) -> Unit)?
+    // State đọc bởi renderer: lanes, cameraRow, playerRow, playerX, bestRow, alive
 }
 ```
 
 ### Đối chiếu với app hiện có
 
-- [ ] Logic di chuyển/va chạm hiện nằm ở đâu? (Composable, ViewModel, hay lớp riêng)
-- [ ] Vị trí gà đang là `mutableStateOf` trong Composable hay biến thường?
-- [ ] Demo dùng toạ độ pixel hay toạ độ ô lưới?
-- [ ] Đã có unit test nào cho logic game chưa?
-- [ ] Demo có đang cập nhật vị trí xe qua Compose state mỗi frame không? (nếu có, đây là điểm cần thay)
+- [x] Logic di chuyển/va chạm nằm ở `app/src/main/java/com/example/crossychicken/game/GameEngine.kt` (lớp thuần Kotlin, tách khỏi Compose/Activity).
+- [x] Vị trí gà (`playerRow`, `playerX`) là biến thường trong `GameEngine`, không dùng `mutableStateOf` hay `StateFlow`.
+- [x] Demo dùng tọa độ ô lưới (`cols = 9`, `row: Int`, `x: Float` theo đơn vị ô); `GameView` quy đổi sang pixel qua `cellSize()`.
+- [x] Đã có unit test bước đầu (`GameEngineResponsivenessTest.kt`), nhưng chưa phủ đủ logic va chạm/sông/điểm.
+- [x] Vị trí xe và gỗ **không** đi qua Compose state mỗi frame.
 
 ### Hướng xử lý khi conflict
 
 | Tình huống | Hướng |
 |---|---|
-| Logic đang trộn trong Composable | Trích dần sang `core/`, để Composable chỉ gọi `engine.handle()`. Làm từng hàm một, có test bảo vệ. |
-| Demo dùng toạ độ pixel | Thêm lớp chuyển đổi ô lưới ↔ pixel ở renderer, core dùng ô lưới. |
-| Demo đã có lớp tương đương tốt | Giữ, chỉ bổ sung unit test và event; đánh dấu F01 xong một phần. |
+| Demo đã có lớp `GameEngine` thuần Kotlin dùng tọa độ ô lưới | **Giữ nguyên kiến trúc demo**, không viết lại sang bộ `World`/`CollisionDetector`/`ScoreCalculator` khác; chỉ bổ sung `Random(seed)`, unit test và mở rộng event khi làm F05. |
 
 ### Tiêu chí nghiệm thu
 
-- [ ] `core/` không import `android.*` hoặc `androidx.*`.
-- [ ] Test chạy bằng `./gradlew test` (JVM, không cần emulator).
-- [ ] Cùng input + seed cho cùng kết quả (deterministic).
+- [x] `GameEngine.kt` và `game/model/*` không import `android.*` hoặc `androidx.*`.
+- [x] Test chạy bằng `./gradlew testDebugUnitTest` (JVM, không cần emulator).
+- [ ] Cùng input + seed cho cùng kết quả (deterministic) — **chưa làm** (hiện dùng `kotlin.random.Random` mặc định).
 
 ### Quyết định
 
-_(dán template Conflict Review vào đây)_
+- **Ngày xem xét:** 2026-12-15
+- **Hiện trạng demo:** Logic core đã cài đặt gọn trong [`GameEngine.kt`](../app/src/main/java/com/example/crossychicken/game/GameEngine.kt) và [`game/model/`](../app/src/main/java/com/example/crossychicken/game/model).
+- **Xung đột phát hiện:** Docs gốc đề xuất tách riêng `World`, `CollisionDetector`, `ScoreCalculator`, `WorldSnapshot`, trong khi demo gộp gọn vào `GameEngine` dùng tọa độ cell và callback `onEvent`.
+- **Hướng xử lý:** `[x] Giữ nguyên` (tiếp tục phát triển trên `GameEngine` của demo, không phá cấu trúc đang chạy).
+- **Lý do:** Code hiện tại thuần Kotlin, không phụ thuộc Android SDK, không gây recomposition và đã hoạt động ổn định.
+- **Việc cần làm thêm:**
+  - Truyền `Random` (có `seed` mặc định) vào `GameEngine` để test deterministic.
+  - Bổ sung unit test cho va chạm xe, rơi nước/trôi gỗ, không cộng điểm khi lùi, chặn cây.
+  - Khi nối `GameViewModel` (F05), mở rộng thêm event điểm/chết nếu cần.
 
 ---
 
 ## F02 – Sinh map vô hạn, camera, hazard, độ khó
 
-- [ ] **Trạng thái:** chưa làm  |  **Conflict:** 🟡  |  **Phụ thuộc:** F01
+- [+] **Trạng thái:** Improvable *(sinh/dọn làn vô hạn, camera tự cuộn, gỗ, cây, tăng tốc camera đã chạy ổn ở mức MVP, có thể nâng cấp thêm)*  |  **Conflict:** 🟡  |  **Phụ thuộc:** F01
+- **Cost nâng cấp:** **Thấp (~1–2 giờ)** để thêm `Random(seed)` test đường đi + scale tốc độ xe theo `bestRow` ngay trong `GameEngine.kt` *(chi phí thấp hơn đáng kể so với ~4–8 giờ nếu tách `LaneGenerator` + Object Pool + Coin + Tàu hỏa + Đại bàng)*.
 
 ### Mục tiêu
 
-Các thành phần đặc trưng của thể loại mà bản kế hoạch ban đầu chưa có.
+Các thành phần đặc trưng của thể loại giúp chơi vô hạn, công bằng và có độ khó tăng dần.
 
 ### Phạm vi
 
-- **Sinh map theo hàng phía trước**, thu hồi hàng phía sau camera. Dùng `Random(seed)` để tái lập khi debug.
-- **Object pooling** cho xe, gỗ, hiệu ứng để tránh GC giật.
-- **Camera**: đi theo hàng xa nhất của gà, có giới hạn lùi.
-- **Hazard**: gỗ/rùa chở gà; tàu hỏa (có tín hiệu cảnh báo trước); đại bàng bắt gà nếu đứng yên quá lâu hoặc bị camera bỏ lại.
-- **Độ khó tăng dần**: tốc độ, mật độ xe, tỉ lệ làn sông theo điểm.
-- **Coin** xuất hiện ngẫu nhiên trên map.
+- [~] **Sinh map theo hàng phía trước**, thu hồi hàng phía sau camera (`ensureLanes`, `lanes.keys.removeAll`); **chưa có** `Random(seed)` để tái lập khi debug.
+- [ ] **Object pooling** cho xe, gỗ, hiệu ứng (hiện tạo đối tượng mới khi sinh lane).
+- [x] **Camera**: tự cuộn `cameraRow` sau bước tiến đầu tiên, bám theo `bestRow - 3` và xử lý thua khi tụt khỏi camera (`playerRow < cameraRow - 0.9f`).
+- [~] **Hazard**: đã có gỗ chở gà (`RIVER`), xe (`ROAD`), cây cản trên cỏ (`GRASS`); **chưa có** tàu hỏa (cảnh báo trước) và cơ chế đại bàng bắt gà trực quan.
+- [~] **Độ khó tăng dần**: đã tăng tốc độ cuộn camera theo `bestRow`; **chưa** tăng tốc độ/mật độ xe hay tỉ lệ sông theo điểm.
+- [ ] **Coin** xuất hiện ngẫu nhiên trên map.
 
 ### Công việc
 
-- [ ] `LaneGenerator` (rule: không quá N làn sông liên tiếp, luôn có đường đi được).
-- [ ] `DifficultyCurve` đọc thông số từ config (JSON/Kotlin object), không hard-code trong logic.
-- [ ] Pool cho `Vehicle`, `Log`, `Coin`.
-- [ ] `Camera` và cơ chế đại bàng.
+- [~] Sinh làn theo block & đảm bảo đường đi (`nextType`, `createLane`, tránh cây 2 hàng cỏ liên tiếp trong `GameEngine.kt`); cần bổ sung `seed` và rule giới hạn nếu thêm địa hình mới.
+- [ ] Tách thông số độ khó (`DifficultyConfig`) thay vì hard-code, và scale tốc độ/mật độ xe theo điểm.
+- [ ] Pool cho `Car`, `WoodLog`, `Coin` (nếu Profiler cho thấy áp lực GC).
+- [ ] Bổ sung cơ chế đại bàng / tàu hỏa (nếu đưa vào phạm vi).
 - [ ] Test: map sinh ra luôn có đường đi; cùng seed cho cùng map.
 
 ### Đối chiếu với app hiện có
 
-- [ ] Demo dùng map cố định hay sinh ngẫu nhiên?
-- [ ] Demo đã có camera/cuộn màn hình chưa? Cuộn bằng cách nào?
-- [ ] Đã có làn sông/gỗ chưa, hay mới có đường xe?
-- [ ] Các số liệu độ khó đang hard-code ở đâu?
+- [x] Demo sinh map vô hạn ngẫu nhiên theo block (`grassMin..grassMax` 1–5 hàng cỏ, `hazardMin..hazardMax` 1–3 hàng đường/sông) và dọn làn đã qua.
+- [x] Demo đã có camera cuộn mượt theo `cameraRow` trong `GameEngine.kt`, `GameView` vẽ dựa vào `cameraRow`.
+- [x] Đã có đủ làn cỏ (cây), đường (xe), sông (khúc gỗ); chưa có ray tàu và Coin.
+- [x] Các số liệu độ khó hiện hard-code trong `GameEngine.kt` (`grassMin/Max`, `hazardMin/Max`, `speed`, `cameraRow`).
 
 ### Hướng xử lý khi conflict
 
-- Nếu demo dùng map cố định: giữ lại làm "level thử" và thêm `LaneGenerator` song song; chuyển dần khi ổn.
-- Nếu đã có camera riêng: chỉ cần chuẩn hoá để camera đọc từ `WorldSnapshot`.
+- Giữ cơ chế `lanes` map + `cameraRow` hiện tại của `GameEngine`, chỉ bổ sung `seed`, config độ khó và các hazard/coin mới khi triển khai tiếp.
 
 ### Tiêu chí nghiệm thu
 
 - [ ] Chơi liên tục 5 phút không tăng bộ nhớ liên tục (kiểm tra bằng Android Studio Profiler).
-- [ ] Không có lúc nào sinh ra map không thể qua.
+- [~] Không sinh map không thể qua (đã tránh đặt cây 2 hàng cỏ liên tiếp, nhưng chưa có test tự động kiểm tra nhiều seed/độ dài lớn).
 - [ ] Thay thông số độ khó không cần sửa code logic.
 
 ### Quyết định
 
-_(dán template Conflict Review vào đây)_
+- **Ngày xem xét:** 2026-12-15
+- **Hiện trạng demo:** Sinh map vô hạn, camera tự cuộn và 3 loại làn (`GRASS`, `ROAD`, `RIVER`) đã chạy trong [`GameEngine.kt`](../app/src/main/java/com/example/crossychicken/game/GameEngine.kt).
+- **Xung đột phát hiện:** Chưa tách `LaneGenerator`/`DifficultyCurve`/`Pool` riêng và chưa dùng `seed`.
+- **Hướng xử lý:** `[x] Giữ nguyên` (mở rộng dần trên nền `GameEngine` hiện tại).
+- **Lý do:** Logic sinh làn và camera đang hoạt động ổn định, không cần tách module quá sớm gây phức tạp.
+- **Việc cần làm thêm:**
+  - Thêm `Random(seed)` để test sinh map luôn có đường đi.
+  - Scale tốc độ xe / tỉ lệ làn nguy hiểm theo `bestRow` (và tách sang `DifficultyConfig` nếu cần chỉnh nhanh).
+  - Thêm `Coin` (gắn với F08/F09) và kiểm tra memory trên Profiler.

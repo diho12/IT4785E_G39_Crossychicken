@@ -4,7 +4,8 @@
 
 ## F09 – Lưu trữ cục bộ (Room + DataStore), coin, skin đã mở
 
-- [ ] **Trạng thái:** chưa làm  |  **Conflict:** 🟡  |  **Phụ thuộc:** không
+- [~] **Trạng thái:** partial *(đã đáp ứng MVP với `SharedPreferences` lưu `high_score` và `sound_on`; thiếu Room/DataStore/coin/skin cho Phase 2)*  |  **Conflict:** 🟡  |  **Phụ thuộc:** không
+- **Cost nâng cấp:** **Thấp (~1–2 giờ)** nếu chỉ migrate `SharedPreferences` sang `DataStore` cho settings/coin; **Vừa (~3–5 giờ)** nếu thêm đủ Room (`GameRecord`, `UnlockedSkin`) + migration.
 
 ### Mục tiêu
 

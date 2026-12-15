@@ -4,7 +4,8 @@
 
 ## F03 – Game loop + Renderer
 
-- [ ] **Trạng thái:** chưa làm  |  **Conflict:** 🔴  |  **Phụ thuộc:** F01
+- [+] **Trạng thái:** Improvable *(đã có `GameView` dùng `SurfaceView` + `Canvas` ~60fps, cache màu và fix lag/lifecycle; có thể nâng cấp thêm)*  |  **Conflict:** 🔴  |  **Phụ thuộc:** F01
+- **Cost nâng cấp:** **Thấp (~1–2 giờ)** nếu giữ `SurfaceView` hiện có và chỉ thêm fixed timestep accumulator hoặc FPS debug overlay *(rẻ hơn nhiều so với ~5–8 giờ nếu viết lại Compose `Canvas` hoặc làm bộ sprite atlas + animation)*.
 
 ### Mục tiêu
 
