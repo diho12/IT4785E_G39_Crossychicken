@@ -8,6 +8,7 @@ import com.example.crossychicken.R
 class SoundManager(context: Context) {
 
     private val prefs = context.getSharedPreferences("crossy_chicken", Context.MODE_PRIVATE)
+
     @Volatile private var on = prefs.getBoolean("sound_on", true)
 
     var enabled: Boolean
@@ -36,7 +37,9 @@ class SoundManager(context: Context) {
     }
 
     fun playHop() = play(hop)
+
     fun playHit() = play(hit)
+
     fun playSplash() = play(splash)
 
     fun release() = pool.release()

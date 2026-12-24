@@ -87,7 +87,7 @@ class DelayBugRegressionTest {
                 MeasureSpec.makeMeasureSpec(2400, MeasureSpec.EXACTLY)
             )
             view.layout(0, 0, 1080, 2400)
-            view.draw(canvas)
+            view.drawScene(canvas)
             view.release()
         }
         bitmap.recycle()

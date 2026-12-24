@@ -13,13 +13,20 @@ import com.example.crossychicken.data.SoundManager
 import com.example.crossychicken.game.model.LaneType
 import kotlin.math.abs
 
-class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback, Runnable {
+class GameView(context: Context) :
+    SurfaceView(context),
+    SurfaceHolder.Callback,
+    Runnable {
 
     private var thread: Thread? = null
+
     @Volatile private var running = false
+
     @Volatile private var surfaceReady = false
+
     @Volatile private var drewPausedFrame = false
-    @Volatile var gamePaused = true
+
+    @Volatile var isPaused = true
 
     private val paint = Paint()
     private val textPaint = Paint().apply {
@@ -55,7 +62,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         resume()
     }
 
-    override fun surfaceChanged(h: SurfaceHolder, f: Int, w: Int, hgt: Int) {
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         drewPausedFrame = false
     }
 
@@ -87,7 +94,9 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
     var soundEnabled: Boolean
         get() = sounds.enabled
-        set(value) { sounds.enabled = value }
+        set(value) {
+            sounds.enabled = value
+        }
 
     fun release() = sounds.release()
 
@@ -95,7 +104,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         var last = System.nanoTime()
         while (running) {
             val frameStart = System.nanoTime()
-            if (gamePaused) {
+            if (isPaused) {
                 if (!drewPausedFrame && surfaceReady && width > 0 && height > 0) {
                     renderFrame()
                     drewPausedFrame = true
@@ -139,7 +148,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             null
         } ?: return
         try {
-            draw(canvas)
+            drawScene(canvas)
         } finally {
             try {
                 holder.unlockCanvasAndPost(canvas)
@@ -152,15 +161,16 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     fun startNewGame() {
         engine.requestReset()
         drewPausedFrame = false
-        gamePaused = false
+        isPaused = false
     }
 
-    fun highScore(): Int = store.best
+    val highScore: Int
+        get() = store.best
 
     private fun cellSize() = width / engine.cols.toFloat()
 
     private fun update(dt: Float) {
-        if (gamePaused) return
+        if (isPaused) return
         val visibleRows = (height / cellSize()).toInt() + 2
         engine.update(dt, visibleRows)
 
@@ -174,7 +184,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         }
     }
 
-    override fun draw(canvas: Canvas) {
+    internal fun drawScene(canvas: Canvas) {
         canvas.drawColor(COLOR_GRASS_LIGHT)
         val cell = cellSize()
         val visibleRows = (height / cell).toInt() + 2
@@ -192,34 +202,50 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
                         canvas.drawRect(c * cell, y, (c + 1) * cell, y + cell, paint)
                     }
                     for (c in lane.obstacles) {
-                        paint.color = COLOR_TRUNK                                  // trunk
+                        paint.color = COLOR_TRUNK // trunk
                         canvas.drawRect(
-                            c * cell + cell * 0.42f, y + cell * 0.55f,
-                            c * cell + cell * 0.58f, y + cell * 0.95f, paint
+                            c * cell + cell * 0.42f,
+                            y + cell * 0.55f,
+                            c * cell + cell * 0.58f,
+                            y + cell * 0.95f,
+                            paint
                         )
-                        paint.color = COLOR_FOLIAGE                                // foliage
-                        canvas.drawCircle(c * cell + cell * 0.5f, y + cell * 0.42f, cell * 0.36f, paint)
+                        paint.color = COLOR_FOLIAGE // foliage
+                        canvas.drawCircle(
+                            c * cell + cell * 0.5f,
+                            y + cell * 0.42f,
+                            cell * 0.36f,
+                            paint
+                        )
                     }
                 }
+
                 LaneType.ROAD -> {
                     paint.color = COLOR_ROAD
                     canvas.drawRect(0f, y, width.toFloat(), y + cell, paint)
                     paint.color = COLOR_CAR
                     for (car in lane.cars) {
                         canvas.drawRect(
-                            car.x * cell, y + cell * 0.15f,
-                            (car.x + car.length) * cell, y + cell * 0.85f, paint
+                            car.x * cell,
+                            y + cell * 0.15f,
+                            (car.x + car.length) * cell,
+                            y + cell * 0.85f,
+                            paint
                         )
                     }
                 }
+
                 LaneType.RIVER -> {
                     paint.color = COLOR_RIVER
                     canvas.drawRect(0f, y, width.toFloat(), y + cell, paint)
                     paint.color = COLOR_LOG
                     for (log in lane.logs) {
                         canvas.drawRect(
-                            log.x * cell, y + cell * 0.15f,
-                            (log.x + log.length) * cell, y + cell * 0.85f, paint
+                            log.x * cell,
+                            y + cell * 0.15f,
+                            (log.x + log.length) * cell,
+                            y + cell * 0.85f,
+                            paint
                         )
                     }
                 }
@@ -230,8 +256,11 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         val py = height - (engine.playerRow - engine.cameraRow + 1) * cell
         paint.color = Color.WHITE
         canvas.drawRect(
-            engine.playerX * cell + 8, py + 8,
-            (engine.playerX + 1) * cell - 8, py + cell - 8, paint
+            engine.playerX * cell + 8,
+            py + 8,
+            (engine.playerX + 1) * cell - 8,
+            py + cell - 8,
+            paint
         )
 
         // score
@@ -239,7 +268,9 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         textPaint.textSize = cell * 0.6f
         canvas.drawText(
             "Score: ${engine.bestRow}   Best: ${maxOf(best, engine.bestRow)}",
-            24f, cell * 0.8f, textPaint
+            24f,
+            cell * 0.8f,
+            textPaint
         )
 
         // game over overlay
@@ -252,23 +283,33 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
             canvas.drawText("Score: ${engine.bestRow}", width / 2f, height * 0.48f, textPaint)
             canvas.drawText(
                 if (newRecord) "New best!" else "Best: $best",
-                width / 2f, height * 0.54f, textPaint
+                width / 2f,
+                height * 0.54f,
+                textPaint
             )
             canvas.drawText("Tap to restart", width / 2f, height * 0.62f, textPaint)
         }
     }
 
-    override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (gamePaused) return true
-        when (e.action) {
-            MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y }
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (isPaused) return true
+        when (event.action) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+            }
+
             MotionEvent.ACTION_UP -> {
-                val dx = e.x - downX
-                val dy = e.y - downY
+                val dx = event.x - downX
+                val dy = event.y - downY
                 val threshold = 40f
                 when {
                     abs(dx) < threshold && abs(dy) < threshold -> engine.queueMove(Direction.UP)
-                    abs(dx) > abs(dy) -> engine.queueMove(if (dx > 0) Direction.RIGHT else Direction.LEFT)
+
+                    abs(dx) > abs(dy) -> engine.queueMove(
+                        if (dx > 0) Direction.RIGHT else Direction.LEFT
+                    )
+
                     else -> engine.queueMove(if (dy < 0) Direction.UP else Direction.DOWN)
                 }
             }

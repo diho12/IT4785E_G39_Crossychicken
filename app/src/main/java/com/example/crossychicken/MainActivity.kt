@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.crossychicken.game.Direction
 import com.example.crossychicken.game.GameView
+import com.example.crossychicken.ui.theme.CrossyChickenTheme
 
 private enum class Screen { START, PLAYING, PAUSED }
 
@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
         soundOn = gameView.soundEnabled
 
         setContent {
-            MaterialTheme {
+            CrossyChickenTheme(darkTheme = false, dynamicColor = false) {
                 BackHandler(enabled = screen != Screen.START) {
                     if (screen == Screen.PLAYING) pauseGame() else resumeGame()
                 }
@@ -59,13 +59,20 @@ class MainActivity : ComponentActivity() {
 
                     when (screen) {
                         Screen.START -> StartScreen(
-                            best = gameView.highScore(), soundOn = soundOn,
-                            onToggleSound = ::toggleSound, onPlay = ::play
+                            best = gameView.highScore,
+                            soundOn = soundOn,
+                            onToggleSound = ::toggleSound,
+                            onPlay = ::play
                         )
+
                         Screen.PLAYING -> PauseButton(onClick = ::pauseGame)
+
                         Screen.PAUSED -> PauseMenu(
-                            soundOn = soundOn, onToggleSound = ::toggleSound,
-                            onResume = ::resumeGame, onRestart = ::play, onMainMenu = ::toMenu
+                            soundOn = soundOn,
+                            onToggleSound = ::toggleSound,
+                            onResume = ::resumeGame,
+                            onRestart = ::play,
+                            onMainMenu = ::toMenu
                         )
                     }
                 }
@@ -75,11 +82,31 @@ class MainActivity : ComponentActivity() {
 
     // ---------- screen transitions ----------
 
-    private fun play() { gameView.startNewGame(); screen = Screen.PLAYING }
-    private fun pauseGame() { gameView.gamePaused = true; screen = Screen.PAUSED }
-    private fun resumeGame() { gameView.gamePaused = false; screen = Screen.PLAYING }
-    private fun toMenu() { gameView.gamePaused = true; screen = Screen.START }
-    private fun toggleSound() { soundOn = !soundOn; gameView.soundEnabled = soundOn }
+    private fun play() {
+        gameView.startNewGame()
+        screen = Screen.PLAYING
+    }
+
+    private fun pauseGame() {
+        gameView.isPaused = true
+        screen = Screen.PAUSED
+    }
+
+    private fun resumeGame() {
+        gameView.isPaused = false
+        screen = Screen.PLAYING
+    }
+
+    private fun toMenu() {
+        gameView.isPaused = true
+        screen = Screen.START
+    }
+
+    private fun toggleSound() {
+        soundOn = !soundOn
+        gameView.soundEnabled = soundOn
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         gameView.release()
@@ -118,7 +145,12 @@ class MainActivity : ComponentActivity() {
 // ---------- Compose UI ----------
 
 @Composable
-private fun StartScreen(best: Int, soundOn: Boolean, onToggleSound: () -> Unit, onPlay: () -> Unit) {
+private fun StartScreen(
+    best: Int,
+    soundOn: Boolean,
+    onToggleSound: () -> Unit,
+    onPlay: () -> Unit
+) {
     Column(
         modifier = Modifier.fillMaxSize().background(Color(0xFF7CCB5B)),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -151,8 +183,11 @@ private fun PauseButton(onClick: () -> Unit) {
 
 @Composable
 private fun PauseMenu(
-    soundOn: Boolean, onToggleSound: () -> Unit,
-    onResume: () -> Unit, onRestart: () -> Unit, onMainMenu: () -> Unit
+    soundOn: Boolean,
+    onToggleSound: () -> Unit,
+    onResume: () -> Unit,
+    onRestart: () -> Unit,
+    onMainMenu: () -> Unit
 ) {
     Box(
         modifier = Modifier
