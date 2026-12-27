@@ -6,11 +6,9 @@
 
 ## Preview
 
-> *(Cập nhật ảnh chụp màn hình game sau khi hoàn thiện UI)*
-
-| Start | Gameplay | Game Over |
-| :---: | :---: | :---: |
-| *Coming soon* | *Coming soon* | *Coming soon* |
+| Start | Customize | Gameplay | Game Over |
+| :---: | :---: | :---: | :---: |
+| ![Màn hình bắt đầu](docs/images/start.png) | ![Màn hình chọn gà](docs/images/customize.png) | ![Màn chơi](docs/images/gameplay.png) | ![Màn hình thua](docs/images/gameover.png) |
 
 ---
 
@@ -22,20 +20,19 @@
 - **Chọn nhân vật:** 5 chú gà, mở khóa bằng xu nhặt được, trong đó có chú gà vàng.
 - **Nhặt xu:** Xu xuất hiện ngẫu nhiên trên các ô cỏ trống; cứ mỗi 50 điểm, mỗi đoạn cỏ có thêm 1 xu.
 - **Lưu điểm cao (High Score):** Tự động lưu kỷ lục cá nhân ngay trên thiết bị.
-- **Giao diện tối giản:** Gọn nhẹ, vào game nhanh, tập trung hoàn toàn vào trải nghiệm chơi.
+- **Giao diện pixel 8-bit:** Gọn nhẹ, vào game nhanh, tập trung hoàn toàn vào trải nghiệm chơi.
 
 ---
 
 ## Tech Stack & Yêu cầu
 
 - **Ngôn ngữ:** Kotlin
-- **Android:** `minSdk 24` (Android 7.0+) · `targetSdk 35` · Portrait
+- **Android:** `minSdk 24` (Android 7.0+) · `targetSdk 37` · Portrait
 - **Game & Đồ họa 2D:** Custom `SurfaceView` + Android `Canvas`
 - **Giao diện (UI):** Jetpack Compose
 - **Lưu trữ & Âm thanh:** `DataStore` · `SoundPool`
 
 ---
-
 
 ## Credit
 
@@ -45,6 +42,7 @@
 Chi tiết giấy phép nằm trong thư mục [`licenses/`](licenses/).
 
 ---
+
 ## Quick Start
 
 1. Clone project:
