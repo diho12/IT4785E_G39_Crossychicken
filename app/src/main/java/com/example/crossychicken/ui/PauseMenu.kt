@@ -1,7 +1,6 @@
 package com.example.crossychicken.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -26,12 +24,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.crossychicken.R
+import com.example.crossychicken.ui.components.ChickenPortrait
 import com.example.crossychicken.ui.components.GameButton
 import com.example.crossychicken.ui.components.SoundButton
+import com.example.crossychicken.ui.components.pixelPainterResource
 import com.example.crossychicken.ui.theme.CrossyChickenTheme
 import com.example.crossychicken.ui.theme.PauseScrim
 
@@ -49,7 +48,7 @@ fun PauseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             border = outline()
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_pause),
+                painter = pixelPainterResource(R.drawable.ic_pause),
                 contentDescription = stringResource(R.string.pause),
                 modifier = Modifier.padding(dimensionResource(R.dimen.spacing_medium))
             )
@@ -80,14 +79,8 @@ fun PauseMenu(
                 .padding(dimensionResource(R.dimen.spacing_large)),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // the chicken peeks over the top edge of the card
-            Image(
-                painter = painterResource(R.drawable.chicken),
-                contentDescription = null,
-                modifier = Modifier
-                    .height(dimensionResource(R.dimen.chicken_height))
-                    .offset(y = dimensionResource(R.dimen.chicken_hidden))
-            )
+            // the chicken stands on the card
+            ChickenPortrait(Modifier.offset(y = dimensionResource(R.dimen.chicken_hidden)))
             Surface(
                 modifier = Modifier.widthIn(max = dimensionResource(R.dimen.menu_card_width)),
                 shape = MaterialTheme.shapes.large,

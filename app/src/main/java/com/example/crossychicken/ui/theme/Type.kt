@@ -8,15 +8,16 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.example.crossychicken.R
 
-val Bungee = FontFamily(Font(R.font.bungee_regular))
+/** Every letter is as wide as the font size, so sizes are smaller than usual. */
+val PressStart = FontFamily(Font(R.font.press_start_2p))
 
 val Typography = Typography(
     // game title
-    displayMedium = TextStyle(fontFamily = Bungee, fontSize = 56.sp, lineHeight = 1.05.em),
+    displayMedium = TextStyle(fontFamily = PressStart, fontSize = 44.sp, lineHeight = 1.1.em),
     // menu titles
-    headlineMedium = TextStyle(fontFamily = Bungee, fontSize = 32.sp, lineHeight = 38.sp),
+    headlineMedium = TextStyle(fontFamily = PressStart, fontSize = 26.sp, lineHeight = 34.sp),
     // main button
-    titleLarge = TextStyle(fontFamily = Bungee, fontSize = 24.sp, lineHeight = 30.sp),
+    titleLarge = TextStyle(fontFamily = PressStart, fontSize = 20.sp, lineHeight = 28.sp),
     // other buttons and scores
-    titleMedium = TextStyle(fontFamily = Bungee, fontSize = 17.sp, lineHeight = 24.sp)
+    titleMedium = TextStyle(fontFamily = PressStart, fontSize = 14.sp, lineHeight = 20.sp)
 )

@@ -3,15 +3,15 @@
     <dimen name="spacing_medium">12dp</dimen>
     <dimen name="spacing_large">24dp</dimen>
 
-    <dimen name="outline_width">3dp</dimen>
-    <dimen name="title_outline">20dp</dimen>
-    <dimen name="button_depth">5dp</dimen>
+    <dimen name="outline_width">4dp</dimen>
+    <dimen name="title_outline">11dp</dimen>
+    <dimen name="button_depth">4dp</dimen>
     <dimen name="button_min_height">52dp</dimen>
     <dimen name="button_icon_size">24dp</dimen>
     <dimen name="pause_button_size">48dp</dimen>
     <dimen name="menu_button_width">280dp</dimen>
     <dimen name="menu_card_width">320dp</dimen>
     <dimen name="lane_height">60dp</dimen>
-    <dimen name="chicken_height">112dp</dimen>
-    <dimen name="chicken_hidden">22dp</dimen>
+    <dimen name="chicken_height">104dp</dimen>
+    <dimen name="chicken_hidden">4dp</dimen>
 </resources>

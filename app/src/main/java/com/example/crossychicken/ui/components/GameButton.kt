@@ -24,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -68,11 +67,11 @@ fun GameButton(
             interactionSource = interactionSource
         ) {
             Icon(
-                painter = painterResource(icon),
+                painter = pixelPainterResource(icon),
                 contentDescription = null,
                 modifier = Modifier.size(dimensionResource(R.dimen.button_icon_size))
             )
-            Spacer(Modifier.width(dimensionResource(R.dimen.spacing_small)))
+            Spacer(Modifier.width(dimensionResource(R.dimen.spacing_medium)))
             Text(
                 text = text,
                 style = with(MaterialTheme.typography) { if (primary) titleLarge else titleMedium }
