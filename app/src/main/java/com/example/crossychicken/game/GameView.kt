@@ -1,13 +1,16 @@
 package com.example.crossychicken.game
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import androidx.core.graphics.withScale
 import com.example.crossychicken.R
 import com.example.crossychicken.data.SoundManager
 import com.example.crossychicken.game.model.LaneType
@@ -34,6 +37,9 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
     @Volatile var onGameOver: ((Int) -> Unit)? = null
 
     private val paint = Paint()
+    private val sprites = GameSprites(context)
+    private val spritePaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val spriteBounds = RectF()
     private val textPaint = Paint().apply {
         isAntiAlias = true
         color = Color.WHITE
@@ -189,6 +195,7 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
     internal fun drawScene(canvas: Canvas) {
         canvas.drawColor(COLOR_GRASS_LIGHT)
         val cell = cellSize()
+        sprites.prepare(cell)
         val visibleRows = (height / cell).toInt() + 2
         val first = engine.cameraRow.toInt() - 1
 
@@ -225,30 +232,17 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
                 LaneType.ROAD -> {
                     paint.color = COLOR_ROAD
                     canvas.drawRect(0f, y, width.toFloat(), y + cell, paint)
-                    paint.color = COLOR_CAR
                     for (car in lane.cars) {
-                        canvas.drawRect(
-                            car.x * cell,
-                            y + cell * 0.15f,
-                            (car.x + car.length) * cell,
-                            y + cell * 0.85f,
-                            paint
-                        )
+                        val bitmap = sprites.vehicle(car.type)
+                        drawSprite(canvas, bitmap, car.x, car.length, y, faceLeft = lane.speed < 0)
                     }
                 }
 
                 LaneType.RIVER -> {
                     paint.color = COLOR_RIVER
                     canvas.drawRect(0f, y, width.toFloat(), y + cell, paint)
-                    paint.color = COLOR_LOG
                     for (log in lane.logs) {
-                        canvas.drawRect(
-                            log.x * cell,
-                            y + cell * 0.15f,
-                            (log.x + log.length) * cell,
-                            y + cell * 0.85f,
-                            paint
-                        )
+                        drawSprite(canvas, sprites.log(log.type), log.x, log.length, y)
                     }
                 }
             }
@@ -316,6 +310,23 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
         }
     }
 
+    /** x and length in cells, rowTop in pixels. */
+    private fun drawSprite(
+        canvas: Canvas,
+        bitmap: Bitmap,
+        x: Float,
+        length: Float,
+        rowTop: Float,
+        faceLeft: Boolean = false
+    ) {
+        val cell = cellSize()
+        val top = rowTop + cell * (1f - SPRITE_HEIGHT) / 2f
+        spriteBounds.set(x * cell, top, (x + length) * cell, top + cell * SPRITE_HEIGHT)
+        canvas.withScale(if (faceLeft) -1f else 1f, 1f, spriteBounds.centerX(), 0f) {
+            drawBitmap(bitmap, null, spriteBounds, spritePaint)
+        }
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (isPaused) return true
         when (event.action) {
@@ -348,9 +359,7 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
         private val COLOR_TRUNK = Color.parseColor("#5D4037")
         private val COLOR_FOLIAGE = Color.parseColor("#1B5E20")
         private val COLOR_ROAD = Color.parseColor("#555555")
-        private val COLOR_CAR = Color.parseColor("#D32F2F")
         private val COLOR_RIVER = Color.parseColor("#4DA6FF")
-        private val COLOR_LOG = Color.parseColor("#8D5524")
         private val COLOR_GAME_OVER_DIM = Color.argb(150, 0, 0, 0)
     }
 }

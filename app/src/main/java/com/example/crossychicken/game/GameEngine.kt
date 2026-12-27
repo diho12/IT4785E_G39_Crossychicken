@@ -3,6 +3,8 @@ package com.example.crossychicken.game
 import com.example.crossychicken.game.model.Car
 import com.example.crossychicken.game.model.Lane
 import com.example.crossychicken.game.model.LaneType
+import com.example.crossychicken.game.model.LogType
+import com.example.crossychicken.game.model.VehicleType
 import com.example.crossychicken.game.model.WoodLog
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.max
@@ -102,9 +104,12 @@ class GameEngine(private val random: Random = Random.Default) {
                 prevRowHadObstacles = false
                 val speed = dir * (1.5f + random.nextFloat() * 2.5f)
                 val count = random.nextInt(2, 4)
-                val length = if (random.nextBoolean()) 1.5f else 2f
+                // trucks and tankers only drive in lanes with room to spare
+                val types = if (count == 2) VehicleType.entries else SHORT_VEHICLES
                 val gap = span / count
-                val cars = List(count) { i -> Car(-3f + i * gap + random.nextFloat(), length) }
+                val cars = List(count) { i ->
+                    Car(-3f + i * gap + random.nextFloat(), types.random(random))
+                }
                 Lane(row, type, speed, cars = cars)
             }
 
@@ -115,7 +120,9 @@ class GameEngine(private val random: Random = Random.Default) {
                 val length = 2f + random.nextInt(0, 2)
                 val gap = span / count
                 val offset = random.nextFloat() * gap
-                val logs = List(count) { i -> WoodLog(-3f + offset + i * gap, length) }
+                val logs = List(count) { i ->
+                    WoodLog(-3f + offset + i * gap, length, LogType.entries.random(random))
+                }
                 Lane(row, type, speed, logs = logs)
             }
 
@@ -265,5 +272,9 @@ class GameEngine(private val random: Random = Random.Default) {
         if (target > cameraRow) cameraRow += (target - cameraRow) * min(1f, 8f * dt)
 
         _lanes.keys.removeAll { it < cameraRow.toInt() - 5 }
+    }
+
+    private companion object {
+        val SHORT_VEHICLES = listOf(VehicleType.RED_CAR, VehicleType.BLUE_CAR, VehicleType.SUV)
     }
 }
