@@ -10,6 +10,7 @@ import android.graphics.Typeface
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import androidx.core.graphics.withRotation
 import androidx.core.graphics.withScale
 import com.example.crossychicken.R
 import com.example.crossychicken.data.SoundManager
@@ -248,16 +249,7 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
             }
         }
 
-        // chicken (placeholder rectangle)
-        val py = height - (engine.playerRow - engine.cameraRow + 1) * cell
-        paint.color = Color.WHITE
-        canvas.drawRect(
-            engine.playerX * cell + 8,
-            py + 8,
-            (engine.playerX + 1) * cell - 8,
-            py + cell - 8,
-            paint
-        )
+        drawChicken(canvas)
 
         // score
         textPaint.textAlign = Paint.Align.LEFT
@@ -307,6 +299,22 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
                 height * 0.62f,
                 textPaint
             )
+        }
+    }
+
+    private fun drawChicken(canvas: Canvas) {
+        val cell = cellSize()
+        val margin = cell * (1f - CHICKEN_SIZE) / 2f
+        val left = engine.playerX * cell + margin
+        val top = height - (engine.playerRow - engine.cameraRow + 1) * cell + margin
+        val size = cell * CHICKEN_SIZE
+        spriteBounds.set(left, top, left + size, top + size)
+        canvas.withRotation(
+            engine.facing.degrees,
+            spriteBounds.centerX(),
+            spriteBounds.centerY()
+        ) {
+            drawBitmap(sprites.chicken, null, spriteBounds, spritePaint)
         }
     }
 

@@ -30,6 +30,8 @@ class GameEngine(private val random: Random = Random.Default) {
         private set
     var bestRow = 0
         private set
+    var facing = Direction.UP
+        private set
     var alive = true
         private set
     var onEvent: ((GameEvent) -> Unit)? = null
@@ -66,6 +68,7 @@ class GameEngine(private val random: Random = Random.Default) {
         playerRow = 0
         playerX = (cols / 2).toFloat()
         bestRow = 0
+        facing = Direction.UP
         deadTimer = 0f
         alive = true
     }
@@ -167,6 +170,7 @@ class GameEngine(private val random: Random = Random.Default) {
         val rowBefore = playerRow
         val xBefore = playerX
         val col = playerX.roundToInt()
+        facing = dir // the chicken turns even when a tree is in the way
 
         when (dir) {
             Direction.UP -> if (!isBlocked(playerRow + 1, col)) playerRow++
