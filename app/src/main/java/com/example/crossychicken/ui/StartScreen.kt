@@ -52,7 +52,7 @@ import com.example.crossychicken.ui.theme.RoadGray
 
 private val firstRoad = listOf(VehicleType.TANKER, VehicleType.RED_CAR).map(::mover)
 private val river =
-    listOf(Mover(LogType.BARK.drawableRes, 3f), Mover(LogType.MOSSY.drawableRes, 2f))
+    listOf(Mover(LogType.BARK.drawableRes(3f), 3f), Mover(LogType.MOSSY.drawableRes(2f), 2f))
 private val secondRoad =
     listOf(VehicleType.BLUE_CAR, VehicleType.TRUCK, VehicleType.SUV).map(::mover)
 

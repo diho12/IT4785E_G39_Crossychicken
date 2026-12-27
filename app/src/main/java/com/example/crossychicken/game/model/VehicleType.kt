@@ -4,7 +4,7 @@ package com.example.crossychicken.game.model
 enum class VehicleType(val length: Float) {
     RED_CAR(1.5f),
     BLUE_CAR(1.5f),
-    SUV(1.8f),
+    SUV(1.75f),
     TRUCK(2.5f),
     TANKER(3f)
 }

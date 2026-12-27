@@ -1,0 +1,136 @@
+package com.example.crossychicken.game
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import com.example.crossychicken.game.model.Lane
+import com.example.crossychicken.game.model.LaneType
+import kotlin.math.roundToInt
+
+/** Draws the game world in layers: ground, road markings and grass edges, then everything on it. */
+class GameRenderer(context: Context, private val engine: GameEngine) {
+    private val sprites = GameSprites(context)
+    private val linePaint = Paint()
+    private var width = 0
+    private var height = 0
+    private var cell = 0f
+
+    fun draw(canvas: Canvas, width: Int, height: Int) {
+        this.width = width
+        this.height = height
+        cell = width / engine.cols.toFloat()
+        canvas.drawColor(GRASS_COLOR)
+        if (cell <= 0f) return
+        sprites.prepare(cell, engine.cols)
+
+        val first = engine.cameraRow.toInt() - 1
+        val rows = first..first + (height / cell).toInt() + 3
+        for (row in rows) engine.lanes[row]?.let { drawGround(canvas, it) }
+        for (row in rows) {
+            val lower = engine.lanes[row] ?: continue
+            engine.lanes[row + 1]?.let { upper -> drawBorder(canvas, lower, upper) }
+        }
+        for (row in rows) engine.lanes[row]?.let { drawObjects(canvas, it) }
+        drawSprite(
+            canvas,
+            sprites.chicken(engine.facing),
+            engine.playerX,
+            rowTop(engine.playerRow)
+        )
+    }
+
+    private fun drawGround(canvas: Canvas, lane: Lane) {
+        val top = rowTop(lane.row).toFloat()
+        when (lane.type) {
+            LaneType.GRASS -> canvas.drawBitmap(sprites.grassRow(lane.row), 0f, top, null)
+
+            LaneType.ROAD -> canvas.drawBitmap(sprites.roadRow(lane.row), 0f, top, null)
+
+            LaneType.RIVER -> {
+                // the waves drift along with the logs
+                val drift = (lane.logs.firstOrNull()?.x ?: 0f).mod(1f)
+                val left = ((drift - 1f) * cell).roundToInt().toFloat()
+                canvas.drawBitmap(sprites.waterRow, left, top, null)
+            }
+        }
+    }
+
+    /** What belongs on the line between a row and the one above it. */
+    private fun drawBorder(canvas: Canvas, lower: Lane, upper: Lane) {
+        val y = rowTop(lower.row)
+        val lowerIsRoad = lower.type == LaneType.ROAD
+        val upperIsRoad = upper.type == LaneType.ROAD
+        when {
+            lowerIsRoad && upperIsRoad -> {
+                val sameWay = lower.speed * upper.speed > 0
+                drawDashes(canvas, y, if (sameWay) LINE_WHITE else LINE_YELLOW)
+            }
+
+            lowerIsRoad -> drawEdgeLine(canvas, y + pixels(2))
+
+            upperIsRoad -> drawEdgeLine(canvas, y - pixels(3))
+        }
+        if (lower.type == LaneType.GRASS && upper.type != LaneType.GRASS) {
+            val top = y - sprites.grassEdgeUp.height
+            canvas.drawBitmap(sprites.grassEdgeUp, 0f, top.toFloat(), null)
+        }
+        if (upper.type == LaneType.GRASS && lower.type != LaneType.GRASS) {
+            canvas.drawBitmap(sprites.grassEdgeDown, 0f, y.toFloat(), null)
+        }
+    }
+
+    private fun drawEdgeLine(canvas: Canvas, top: Int) {
+        linePaint.color = LINE_WHITE
+        canvas.drawRect(0f, top.toFloat(), width.toFloat(), (top + pixels(1)).toFloat(), linePaint)
+    }
+
+    private fun drawDashes(canvas: Canvas, y: Int, color: Int) {
+        linePaint.color = color
+        for (column in 0 until engine.cols) {
+            val left = (column * cell).roundToInt() + pixels(4)
+            canvas.drawRect(
+                left.toFloat(),
+                (y - pixels(1)).toFloat(),
+                (left + pixels(8)).toFloat(),
+                (y + pixels(1)).toFloat(),
+                linePaint
+            )
+        }
+    }
+
+    private fun drawObjects(canvas: Canvas, lane: Lane) {
+        val top = rowTop(lane.row)
+        val middle = top + (cell * (1f - SPRITE_HEIGHT) / 2f).roundToInt()
+        when (lane.type) {
+            LaneType.GRASS -> for (column in lane.obstacles) {
+                drawSprite(canvas, sprites.tree(lane.row, column), column.toFloat(), top)
+            }
+
+            LaneType.ROAD -> for (car in lane.cars) {
+                drawSprite(canvas, sprites.vehicle(car.type, lane.speed < 0), car.x, middle)
+            }
+
+            LaneType.RIVER -> for (log in lane.logs) {
+                drawSprite(canvas, sprites.log(log.type, log.length), log.x, middle)
+            }
+        }
+    }
+
+    /** Whole screen pixels only: anything in between would smear the pixel art. */
+    private fun drawSprite(canvas: Canvas, bitmap: Bitmap, x: Float, top: Int) {
+        canvas.drawBitmap(bitmap, (x * cell).roundToInt().toFloat(), top.toFloat(), null)
+    }
+
+    private fun rowTop(row: Int) = (height - (row - engine.cameraRow + 1) * cell).roundToInt()
+
+    /** The size of a number of art pixels on the screen. */
+    private fun pixels(count: Int) = (count * cell / PIXELS_PER_CELL).roundToInt().coerceAtLeast(1)
+
+    private companion object {
+        val GRASS_COLOR = Color.parseColor("#5AAD41")
+        val LINE_WHITE = Color.parseColor("#E9E4D4")
+        val LINE_YELLOW = Color.parseColor("#FFD23F")
+    }
+}
