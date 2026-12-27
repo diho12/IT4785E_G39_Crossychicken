@@ -9,7 +9,7 @@ import com.example.crossychicken.game.model.Lane
 import com.example.crossychicken.game.model.LaneType
 import kotlin.math.roundToInt
 
-/** Draws the game world in layers: ground, road markings and grass edges, then everything on it. */
+/** Draws the game world in layers: ground, road markings and river banks, then everything on it. */
 class GameRenderer(context: Context, private val engine: GameEngine) {
     private val sprites = GameSprites(context)
     private val linePaint = Paint()
@@ -68,16 +68,16 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
                 drawDashes(canvas, y, if (sameWay) LINE_WHITE else LINE_YELLOW)
             }
 
-            lowerIsRoad -> drawEdgeLine(canvas, y + pixels(2))
+            lowerIsRoad -> drawEdgeLine(canvas, y + pixels(1))
 
-            upperIsRoad -> drawEdgeLine(canvas, y - pixels(3))
-        }
-        if (lower.type == LaneType.GRASS && upper.type != LaneType.GRASS) {
-            val top = y - sprites.grassEdgeUp.height
-            canvas.drawBitmap(sprites.grassEdgeUp, 0f, top.toFloat(), null)
-        }
-        if (upper.type == LaneType.GRASS && lower.type != LaneType.GRASS) {
-            canvas.drawBitmap(sprites.grassEdgeDown, 0f, y.toFloat(), null)
+            upperIsRoad -> drawEdgeLine(canvas, y - pixels(2))
+
+            // the banks reach two pixels into the grass on both sides
+            lower.type == LaneType.RIVER && upper.type == LaneType.GRASS ->
+                canvas.drawBitmap(sprites.bankTop, 0f, (y - pixels(2)).toFloat(), null)
+
+            lower.type == LaneType.GRASS && upper.type == LaneType.RIVER ->
+                canvas.drawBitmap(sprites.bankBottom, 0f, (y - pixels(3)).toFloat(), null)
         }
     }
 
@@ -129,8 +129,8 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
     private fun pixels(count: Int) = (count * cell / PIXELS_PER_CELL).roundToInt().coerceAtLeast(1)
 
     private companion object {
-        val GRASS_COLOR = Color.parseColor("#5AAD41")
-        val LINE_WHITE = Color.parseColor("#E9E4D4")
-        val LINE_YELLOW = Color.parseColor("#FFD23F")
+        val GRASS_COLOR = Color.parseColor("#74A333")
+        val LINE_WHITE = Color.parseColor("#F0E8DC")
+        val LINE_YELLOW = Color.parseColor("#FFDE82")
     }
 }

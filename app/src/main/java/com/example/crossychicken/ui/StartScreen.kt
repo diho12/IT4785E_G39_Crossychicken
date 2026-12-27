@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import com.example.crossychicken.R
 import com.example.crossychicken.game.drawableRes
 import com.example.crossychicken.game.model.LogType
@@ -70,8 +69,7 @@ fun StartScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .zIndex(1f) // its blades hang over the road
-                .grassTiles(edgeBelow = true)
+                .grassTiles()
                 .statusBarsPadding()
                 .padding(dimensionResource(R.dimen.spacing_small)),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -96,7 +94,7 @@ fun StartScreen(
             modifier = Modifier
                 .weight(1.2f)
                 .fillMaxWidth()
-                .grassTiles(edgeAbove = true)
+                .grassTiles()
                 .navigationBarsPadding()
                 .padding(dimensionResource(R.dimen.spacing_medium)),
             horizontalAlignment = Alignment.CenterHorizontally,

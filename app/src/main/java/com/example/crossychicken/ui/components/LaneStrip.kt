@@ -66,8 +66,8 @@ fun LaneStrip(
         }
         if (edgeLines) {
             val line = Size(size.width, pixel)
-            drawRect(RoadLine, Offset(0f, pixel * 2), line)
-            drawRect(RoadLine, Offset(0f, size.height - pixel * 3), line)
+            drawRect(RoadLine, Offset(0f, pixel), line)
+            drawRect(RoadLine, Offset(0f, size.height - pixel * 2), line)
         }
 
         val loop = size.width / cell + LONGEST_MOVER
@@ -81,13 +81,11 @@ fun LaneStrip(
     }
 }
 
-/** The grass of the game world, with blades hanging over the rows above and below. */
+/** The grass of the game world. */
 @Composable
-fun Modifier.grassTiles(edgeAbove: Boolean = false, edgeBelow: Boolean = false): Modifier {
+fun Modifier.grassTiles(): Modifier {
     val cell = dimensionResource(R.dimen.lane_height)
     val tiles = GRASS_TILES.map { ImageBitmap.imageResource(it) }
-    val bladesAbove = ImageBitmap.imageResource(R.drawable.grass_edge_up)
-    val bladesBelow = ImageBitmap.imageResource(R.drawable.grass_edge_down)
     return drawBehind {
         val side = cell.toPx()
         val pixel = side / PIXELS_PER_CELL
@@ -99,12 +97,6 @@ fun Modifier.grassTiles(edgeAbove: Boolean = false, edgeBelow: Boolean = false):
                     drawPixelArt(tiles.random(random), column * side, row * side, pixel)
                 }
             }
-        }
-        for (column in 0 until columns) {
-            if (edgeAbove) {
-                drawPixelArt(bladesAbove, column * side, -bladesAbove.height * pixel, pixel)
-            }
-            if (edgeBelow) drawPixelArt(bladesBelow, column * side, size.height, pixel)
         }
     }
 }

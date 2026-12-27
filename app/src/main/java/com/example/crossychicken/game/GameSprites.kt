@@ -38,18 +38,16 @@ fun LogType.drawableRes(length: Float): Int = when (this) {
     LogType.MOSSY -> if (length > 2f) R.drawable.log_mossy_long else R.drawable.log_mossy_short
 }
 
-/** Plain grass comes up more often than flowers. */
+/** Plain grass comes up more often than the tufts. */
 val GRASS_TILES = listOf(
     R.drawable.grass_1,
-    R.drawable.grass_2,
     R.drawable.grass_1,
-    R.drawable.grass_2,
     R.drawable.grass_1,
-    R.drawable.grass_4,
     R.drawable.grass_2,
     R.drawable.grass_3,
+    R.drawable.grass_4,
     R.drawable.grass_5,
-    R.drawable.grass_6
+    R.drawable.grass_5
 )
 
 /** Loads the pixel art and enlarges it once per cell size, with hard pixel edges. */
@@ -63,7 +61,7 @@ class GameSprites(private val context: Context) {
     private lateinit var longLogs: Map<LogType, Bitmap>
     private lateinit var chickens: Map<Direction, Bitmap>
     private lateinit var oakTree: Bitmap
-    private lateinit var appleTree: Bitmap
+    private lateinit var pineTree: Bitmap
     private lateinit var grassRows: List<Bitmap>
     private lateinit var roadRows: List<Bitmap>
 
@@ -71,10 +69,10 @@ class GameSprites(private val context: Context) {
     lateinit var waterRow: Bitmap
         private set
 
-    /** Blades that hang over the row above or below a strip of grass. */
-    lateinit var grassEdgeUp: Bitmap
+    /** Earth and foam where grass meets the water at the top and bottom of a river. */
+    lateinit var bankTop: Bitmap
         private set
-    lateinit var grassEdgeDown: Bitmap
+    lateinit var bankBottom: Bitmap
         private set
 
     /** Cheap to call every frame: only does work when the cell size changes. */
@@ -94,7 +92,7 @@ class GameSprites(private val context: Context) {
             chicken.transformed { preRotate(direction.degrees) }
         }
         oakTree = enlarge(load(R.drawable.tree_oak))
-        appleTree = enlarge(load(R.drawable.tree_apple))
+        pineTree = enlarge(load(R.drawable.tree_pine))
 
         val grass = GRASS_TILES.map(::load)
         grassRows = List(GRASS_ROWS) { row ->
@@ -108,10 +106,10 @@ class GameSprites(private val context: Context) {
         }
         val water = load(R.drawable.water)
         waterRow = tileRow(columns + 1) { water }
-        val edgeUp = load(R.drawable.grass_edge_up)
-        val edgeDown = load(R.drawable.grass_edge_down)
-        grassEdgeUp = tileRow(columns, opaque = false) { edgeUp }
-        grassEdgeDown = tileRow(columns, opaque = false) { edgeDown }
+        val top = load(R.drawable.bank_top)
+        val bottom = load(R.drawable.bank_bottom)
+        bankTop = tileRow(columns) { top }
+        bankBottom = tileRow(columns) { bottom }
     }
 
     fun vehicle(type: VehicleType, faceLeft: Boolean): Bitmap =
@@ -122,9 +120,9 @@ class GameSprites(private val context: Context) {
 
     fun chicken(facing: Direction): Bitmap = chickens.getValue(facing)
 
-    /** Every third tree has apples. */
+    /** Every third tree is a pine. */
     fun tree(row: Int, column: Int): Bitmap =
-        if ((row * 7 + column * 5).mod(3) == 0) appleTree else oakTree
+        if ((row * 7 + column * 5).mod(3) == 0) pineTree else oakTree
 
     fun grassRow(row: Int): Bitmap = grassRows[row.mod(GRASS_ROWS)]
 
