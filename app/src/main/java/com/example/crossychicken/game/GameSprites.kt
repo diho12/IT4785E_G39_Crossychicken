@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Rect
 import androidx.annotation.DrawableRes
@@ -49,6 +50,16 @@ val ChickenSkin.topDrawableRes: Int
         ChickenSkin.GOLDEN -> R.drawable.chicken_top_golden
     }
 
+/** Feathers are drawn in white and multiplied with this color. */
+val ChickenSkin.featherColor: Int
+    get() = when (this) {
+        ChickenSkin.CLASSIC -> Color.WHITE
+        ChickenSkin.COCOA -> Color.parseColor("#C98A5A")
+        ChickenSkin.MIDNIGHT -> Color.parseColor("#77778F")
+        ChickenSkin.BLOSSOM -> Color.parseColor("#F9BFCB")
+        ChickenSkin.GOLDEN -> Color.parseColor("#FFCD46")
+    }
+
 /** Plain grass comes up more often than the tufts. */
 val GRASS_TILES = listOf(
     R.drawable.grass_1,
@@ -73,6 +84,12 @@ class GameSprites(private val context: Context) {
     private lateinit var chickens: Map<ChickenSkin, Map<Direction, Bitmap>>
     private lateinit var coins: List<Bitmap>
     private lateinit var oakTree: Bitmap
+
+    /** The frames of the death animations; one and a half cells wide and high. */
+    lateinit var feathers: List<Bitmap>
+        private set
+    lateinit var splash: List<Bitmap>
+        private set
     private lateinit var pineTree: Bitmap
     private lateinit var grassRows: List<Bitmap>
     private lateinit var roadRows: List<Bitmap>
@@ -106,6 +123,8 @@ class GameSprites(private val context: Context) {
             }
         }
         coins = COIN_FRAMES.map { enlarge(load(it)) }
+        feathers = FEATHER_FRAMES.map { enlarge(load(it)) }
+        splash = SPLASH_FRAMES.map { enlarge(load(it)) }
         oakTree = enlarge(load(R.drawable.tree_oak))
         pineTree = enlarge(load(R.drawable.tree_pine))
 
@@ -187,6 +206,14 @@ class GameSprites(private val context: Context) {
         const val GRASS_ROWS = 7
         const val ROAD_ROWS = 3
         const val COIN_FRAME_MS = 140L
+        val FEATHER_FRAMES =
+            listOf(R.drawable.puff_1, R.drawable.puff_2, R.drawable.puff_3, R.drawable.puff_4)
+        val SPLASH_FRAMES = listOf(
+            R.drawable.splash_1,
+            R.drawable.splash_2,
+            R.drawable.splash_3,
+            R.drawable.splash_4
+        )
         val COIN_FRAMES = listOf(
             R.drawable.coin_1,
             R.drawable.coin_1,

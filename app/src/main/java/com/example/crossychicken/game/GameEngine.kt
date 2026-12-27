@@ -17,6 +17,12 @@ enum class Direction { UP, DOWN, LEFT, RIGHT }
 
 enum class GameEvent { HOP, HIT, SPLASH, COIN }
 
+/** Decides which animation is shown: a puff of feathers or a splash. */
+enum class DeathCause { HIT, DROWNED }
+
+/** How long the chicken takes to disappear, in seconds. */
+const val DEATH_ANIMATION_SECONDS = 0.6f
+
 /** Pass a seeded [random] to get the same map every time, for example in tests. */
 class GameEngine(private val random: Random = Random.Default) {
     val cols = 9
@@ -34,6 +40,14 @@ class GameEngine(private val random: Random = Random.Default) {
         private set
     var alive = true
         private set
+    var deathCause: DeathCause? = null
+        private set
+
+    /** Seconds since the chicken died. */
+    var deadTimer = 0f
+        private set
+    val deathAnimationDone: Boolean
+        get() = !alive && deadTimer >= DEATH_ANIMATION_SECONDS
     var onEvent: ((GameEvent) -> Unit)? = null
 
     private val span = cols + 4f // movers live in x range [-3, cols+1)
@@ -42,7 +56,6 @@ class GameEngine(private val random: Random = Random.Default) {
     private var runType = LaneType.GRASS
     private var runLeft = 0
     private var prevRowHadObstacles = false
-    private var deadTimer = 0f
 
     @Volatile private var resetRequested = false
     private var started = false
@@ -70,6 +83,7 @@ class GameEngine(private val random: Random = Random.Default) {
         bestRow = 0
         facing = Direction.UP
         deadTimer = 0f
+        deathCause = null
         alive = true
     }
 
@@ -271,9 +285,10 @@ class GameEngine(private val random: Random = Random.Default) {
         return playerX < -0.5f || playerX > cols - 0.5f
     }
 
-    private fun die(event: GameEvent) {
+    private fun die(cause: DeathCause) {
         alive = false
-        onEvent?.invoke(event)
+        deathCause = cause
+        onEvent?.invoke(if (cause == DeathCause.HIT) GameEvent.HIT else GameEvent.SPLASH)
     }
 
     fun update(rawDt: Float, visibleRows: Int) {
@@ -287,7 +302,7 @@ class GameEngine(private val random: Random = Random.Default) {
             deadTimer += dt
             var tapped = false
             while (inputQueue.poll() != null) tapped = true
-            if (tapped && deadTimer > 0.5f) reset()
+            if (tapped && deathAnimationDone) reset()
             return
         }
 
@@ -297,9 +312,9 @@ class GameEngine(private val random: Random = Random.Default) {
         moveObjects(dt)
 
         when {
-            hitByCar() -> die(GameEvent.HIT)
-            riverKills(dt) -> die(GameEvent.SPLASH)
-            playerRow < cameraRow - 0.9f -> die(GameEvent.HIT) // fell behind the camera
+            hitByCar() -> die(DeathCause.HIT)
+            riverKills(dt) -> die(DeathCause.DROWNED)
+            playerRow < cameraRow - 0.9f -> die(DeathCause.HIT) // fell behind the camera
         }
 
         if (started) cameraRow += min(1.2f, 0.4f + bestRow * 0.005f) * dt // rows/second

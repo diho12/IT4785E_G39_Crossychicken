@@ -215,7 +215,7 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
         renderer.draw(canvas, width, height)
         val cell = cellSize()
         drawHud(canvas, cell)
-        if (!engine.alive) drawGameOver(canvas, cell)
+        if (engine.deathAnimationDone) drawGameOver(canvas, cell)
     }
 
     /** Score, best score and coins in one line, shrunk if needed to stay clear of the pause button. */

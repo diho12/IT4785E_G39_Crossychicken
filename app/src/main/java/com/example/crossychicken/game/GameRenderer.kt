@@ -4,7 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LightingColorFilter
 import android.graphics.Paint
+import android.graphics.RectF
 import android.os.SystemClock
 import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.game.model.Lane
@@ -15,6 +17,8 @@ import kotlin.math.roundToInt
 class GameRenderer(context: Context, private val engine: GameEngine) {
     private val sprites = GameSprites(context)
     private val linePaint = Paint()
+    private val featherPaint = Paint()
+    private val sinkingBounds = RectF()
 
     @Volatile var skin = ChickenSkin.CLASSIC
     private var width = 0
@@ -37,12 +41,55 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
             engine.lanes[row + 1]?.let { upper -> drawBorder(canvas, lower, upper) }
         }
         for (row in rows) engine.lanes[row]?.let { drawObjects(canvas, it) }
-        drawSprite(
-            canvas,
-            sprites.chicken(skin, engine.facing),
-            engine.playerX,
-            rowTop(engine.playerRow)
-        )
+        val chickenTop = rowTop(engine.playerRow)
+        when (engine.deathCause) {
+            null -> drawSprite(
+                canvas,
+                sprites.chicken(skin, engine.facing),
+                engine.playerX,
+                chickenTop
+            )
+
+            // a chicken that fell behind is below the screen, so its feathers show at the edge
+            DeathCause.HIT -> drawFeathers(
+                canvas,
+                centerY = chickenTop.coerceAtMost(height - cell.roundToInt()) + cell / 2f
+            )
+
+            DeathCause.DROWNED -> drawSplash(canvas, centerY = chickenTop + cell / 2f)
+        }
+    }
+
+    /** The chicken bursts into feathers in its own color. */
+    private fun drawFeathers(canvas: Canvas, centerY: Float) {
+        val frame = (deathProgress() * sprites.feathers.size).toInt()
+        val bitmap = sprites.feathers.getOrNull(frame) ?: return // all gone
+        featherPaint.colorFilter = LightingColorFilter(skin.featherColor, 0)
+        drawCentered(canvas, bitmap, centerY, featherPaint)
+    }
+
+    /** The chicken gets smaller as it sinks, then the splash spreads out. */
+    private fun drawSplash(canvas: Canvas, centerY: Float) {
+        val steps = sprites.splash.size + 1
+        val step = (deathProgress() * steps).toInt()
+        SINKING_SIZES.getOrNull(step)?.let { size ->
+            val half = cell * size / 2f
+            val centerX = chickenCenterX()
+            sinkingBounds.set(centerX - half, centerY - half, centerX + half, centerY + half)
+            canvas.drawBitmap(sprites.chicken(skin, engine.facing), null, sinkingBounds, null)
+        }
+        sprites.splash.getOrNull(step - 1)?.let { drawCentered(canvas, it, centerY, null) }
+    }
+
+    /** From 0 at the moment the chicken dies to 1 when it has disappeared. */
+    private fun deathProgress() = engine.deadTimer / DEATH_ANIMATION_SECONDS
+
+    private fun chickenCenterX() = (engine.playerX + 0.5f) * cell
+
+    private fun drawCentered(canvas: Canvas, bitmap: Bitmap, centerY: Float, paint: Paint?) {
+        val left = (chickenCenterX() - bitmap.width / 2f).roundToInt()
+        val top = (centerY - bitmap.height / 2f).roundToInt()
+        canvas.drawBitmap(bitmap, left.toFloat(), top.toFloat(), paint)
     }
 
     private fun drawGround(canvas: Canvas, lane: Lane) {
@@ -137,6 +184,8 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
     private fun pixels(count: Int) = (count * cell / PIXELS_PER_CELL).roundToInt().coerceAtLeast(1)
 
     private companion object {
+        /** Size of the sinking chicken in the first steps of the splash, in cells. */
+        val SINKING_SIZES = listOf(1f, 0.8f, 0.55f)
         val GRASS_COLOR = Color.parseColor("#74A333")
         val LINE_WHITE = Color.parseColor("#F0E8DC")
         val LINE_YELLOW = Color.parseColor("#FFDE82")
