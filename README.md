@@ -1,4 +1,4 @@
-# Crossy Chicken
+# Crossy2D
 
 > Game arcade 2D dạng lưới (grid-based) trên Android, lấy cảm hứng từ *Crossy Road*. Điều khiển chú gà vượt qua đường xe cộ, sông nước và chướng ngại vật để đạt điểm cao nhất.
 
@@ -19,6 +19,8 @@
 - **Lối chơi 2D dạng lưới (Grid):** Bản đồ chia ô vuông rõ ràng với các làn cỏ, đường xe chạy và sông.
 - **Điều khiển trực quan:** Chạm (Tap) hoặc vuốt (Swipe) để di chuyển linh hoạt theo từng ô.
 - **Thử thách liên tục:** Xe cộ và khúc gỗ di chuyển liên tục, màn hình tự cuộn theo bước tiến.
+- **Chọn nhân vật:** 5 chú gà, mở khóa bằng xu nhặt được, trong đó có chú gà vàng.
+- **Nhặt xu:** Xu xuất hiện ngẫu nhiên trên các ô cỏ trống; cứ mỗi 50 điểm, mỗi đoạn cỏ có thêm 1 xu.
 - **Lưu điểm cao (High Score):** Tự động lưu kỷ lục cá nhân ngay trên thiết bị.
 - **Giao diện tối giản:** Gọn nhẹ, vào game nhanh, tập trung hoàn toàn vào trải nghiệm chơi.
 
@@ -34,6 +36,15 @@
 
 ---
 
+
+## Credit
+
+- **Texture cỏ và bờ sông:** [Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack) của [Pixel-Boy](https://pixel-boy.itch.io/) và [AAA](https://www.instagram.com/challenger.aaa/) (CC0 1.0)
+- **Font:** [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) (SIL Open Font License 1.1)
+
+Chi tiết giấy phép nằm trong thư mục [`licenses/`](licenses/).
+
+---
 ## Quick Start
 
 1. Clone project:

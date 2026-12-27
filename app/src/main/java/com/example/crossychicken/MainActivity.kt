@@ -26,24 +26,30 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         gameView = GameView(this, viewModel.engine)
         gameView.onGameOver = viewModel::saveScore
+        gameView.onCoinCollected = viewModel::collectCoin
 
         setContent {
             val uiState by viewModel.uiState.collectAsState()
-            CrossyChickenTheme(darkTheme = false, dynamicColor = false) {
+            CrossyChickenTheme {
                 CrossyChickenApp(
                     uiState = uiState,
                     onPlay = ::play,
                     onPause = ::pauseGame,
                     onResume = ::resumeGame,
                     onMainMenu = ::toMenu,
-                    onToggleSound = viewModel::toggleSound
+                    onToggleSound = viewModel::toggleSound,
+                    onCustomize = viewModel::customize,
+                    onSelectSkin = viewModel::selectSkin,
+                    onBuySkin = viewModel::buySkin
                 ) {
                     AndroidView(
                         factory = { gameView },
                         modifier = Modifier.fillMaxSize(),
                         update = { view ->
                             view.bestScore = uiState.bestScore
+                            view.coins = uiState.coins
                             view.soundOn = uiState.soundOn
+                            view.skin = uiState.skin
                         }
                     )
                 }

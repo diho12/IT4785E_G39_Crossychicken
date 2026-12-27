@@ -13,8 +13,10 @@ class HighScoreStore(private val dataStore: DataStore<Preferences>) : HighScoreR
         .map { preferences -> preferences[HIGH_SCORE] ?: 0 }
         .distinctUntilChanged()
 
-    override suspend fun submit(score: Int) = dataStore.safeEdit { preferences ->
-        if (score > (preferences[HIGH_SCORE] ?: 0)) preferences[HIGH_SCORE] = score
+    override suspend fun submit(score: Int) {
+        dataStore.safeEdit { preferences ->
+            if (score > (preferences[HIGH_SCORE] ?: 0)) preferences[HIGH_SCORE] = score
+        }
     }
 
     private companion object {

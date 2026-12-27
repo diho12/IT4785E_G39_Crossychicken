@@ -1,7 +1,10 @@
 package com.example.crossychicken.ui
 
+import com.example.crossychicken.fake.FakeChickenSkinRepository
+import com.example.crossychicken.fake.FakeCoinRepository
 import com.example.crossychicken.fake.FakeHighScoreRepository
 import com.example.crossychicken.fake.FakeSoundSettingsRepository
+import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.rules.TestDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -16,14 +19,23 @@ class GameViewModelTest {
 
     private val highScores = FakeHighScoreRepository(best = SAVED_BEST)
     private val soundSettings = FakeSoundSettingsRepository(enabled = true)
-    private val viewModel by lazy { GameViewModel(highScores, soundSettings) }
+    private val chickenSkins = FakeChickenSkinRepository(selected = ChickenSkin.COCOA)
+    private val coins = FakeCoinRepository(total = SAVED_COINS)
+    private val viewModel by lazy { GameViewModel(highScores, soundSettings, chickenSkins, coins) }
 
     @Test
     fun gameViewModel_Initialization_StartScreenWithSavedValues() = runTest {
         soundSettings.setEnabled(false)
 
         assertEquals(
-            GameUiState(screen = Screen.START, soundOn = false, bestScore = SAVED_BEST),
+            GameUiState(
+                screen = Screen.START,
+                soundOn = false,
+                bestScore = SAVED_BEST,
+                coins = SAVED_COINS,
+                skin = ChickenSkin.COCOA,
+                ownedSkins = setOf(ChickenSkin.CLASSIC, ChickenSkin.COCOA)
+            ),
             viewModel.uiState.value
         )
     }
@@ -61,7 +73,54 @@ class GameViewModelTest {
         assertTrue(soundSettings.enabled.value)
     }
 
+    @Test
+    fun gameViewModel_OwnedSkinSelected_StateAndSettingUpdated() {
+        viewModel.customize()
+        assertEquals(Screen.CUSTOMIZE, viewModel.uiState.value.screen)
+
+        viewModel.selectSkin(ChickenSkin.CLASSIC)
+
+        assertEquals(ChickenSkin.CLASSIC, viewModel.uiState.value.skin)
+        assertEquals(ChickenSkin.CLASSIC, chickenSkins.selected.value)
+    }
+
+    @Test
+    fun gameViewModel_LockedSkinSelected_NothingChanges() {
+        viewModel.selectSkin(ChickenSkin.GOLDEN)
+
+        assertEquals(ChickenSkin.COCOA, viewModel.uiState.value.skin)
+        assertEquals(ChickenSkin.COCOA, chickenSkins.selected.value)
+    }
+
+    @Test
+    fun gameViewModel_SkinBought_OwnedAndSelected() {
+        viewModel.buySkin(ChickenSkin.GOLDEN)
+
+        assertEquals(ChickenSkin.GOLDEN, viewModel.uiState.value.skin)
+        assertTrue(ChickenSkin.GOLDEN in viewModel.uiState.value.ownedSkins)
+    }
+
+    @Test
+    fun gameViewModel_NotEnoughCoins_SkinStaysLocked() {
+        chickenSkins.canAfford = false
+
+        viewModel.buySkin(ChickenSkin.GOLDEN)
+
+        assertEquals(ChickenSkin.COCOA, viewModel.uiState.value.skin)
+        assertFalse(ChickenSkin.GOLDEN in viewModel.uiState.value.ownedSkins)
+    }
+
+    @Test
+    fun gameViewModel_CoinsCollected_AddedToSavedCoins() {
+        viewModel.collectCoin()
+        viewModel.collectCoin()
+
+        assertEquals(SAVED_COINS + 2, viewModel.uiState.value.coins)
+        assertEquals(SAVED_COINS + 2, coins.total.value)
+    }
+
     private companion object {
         const val SAVED_BEST = 7
+        const val SAVED_COINS = 12
     }
 }

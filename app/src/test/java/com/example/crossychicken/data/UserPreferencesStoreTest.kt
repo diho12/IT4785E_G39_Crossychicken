@@ -3,6 +3,9 @@ package com.example.crossychicken.data
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.example.crossychicken.game.model.ChickenSkin
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -37,6 +40,74 @@ class UserPreferencesStoreTest {
         store.setEnabled(false)
 
         assertFalse(store.enabled.first())
+    }
+
+    @Test
+    fun chickenSkinStore_EnoughCoins_SkinBoughtAndSelected() = runTest {
+        val dataStore = createDataStore()
+        val coins = CoinStore(dataStore)
+        val skins = ChickenSkinStore(dataStore)
+        coins.add(ChickenSkin.COCOA.price + 5)
+
+        assertTrue(skins.buy(ChickenSkin.COCOA))
+
+        assertEquals(5, coins.total.first())
+        assertEquals(setOf(ChickenSkin.CLASSIC, ChickenSkin.COCOA), skins.owned.first())
+        assertEquals(ChickenSkin.COCOA, skins.selected.first())
+    }
+
+    @Test
+    fun chickenSkinStore_OneCoinShort_NothingBought() = runTest {
+        val dataStore = createDataStore()
+        val coins = CoinStore(dataStore)
+        val skins = ChickenSkinStore(dataStore)
+        coins.add(ChickenSkin.GOLDEN.price - 1)
+
+        assertFalse(skins.buy(ChickenSkin.GOLDEN))
+
+        assertEquals(ChickenSkin.GOLDEN.price - 1, coins.total.first())
+        assertEquals(setOf(ChickenSkin.CLASSIC), skins.owned.first())
+    }
+
+    @Test
+    fun chickenSkinStore_BoughtTwice_PaidOnce() = runTest {
+        val dataStore = createDataStore()
+        val coins = CoinStore(dataStore)
+        val skins = ChickenSkinStore(dataStore)
+        coins.add(ChickenSkin.COCOA.price * 2)
+
+        assertTrue(skins.buy(ChickenSkin.COCOA))
+        assertFalse(skins.buy(ChickenSkin.COCOA))
+
+        assertEquals(ChickenSkin.COCOA.price, coins.total.first())
+    }
+
+    @Test
+    fun chickenSkinStore_LockedSkinSaved_ClassicUsed() = runTest {
+        // chosen in a version where every chicken was free
+        val dataStore = createDataStore()
+        dataStore.edit { it[stringPreferencesKey("chicken_skin")] = ChickenSkin.GOLDEN.id }
+
+        assertEquals(ChickenSkin.CLASSIC, ChickenSkinStore(dataStore).selected.first())
+    }
+
+    @Test
+    fun chickenSkinStore_UnknownSkinSaved_ClassicUsed() = runTest {
+        val dataStore = createDataStore()
+        dataStore.edit { it[stringPreferencesKey("chicken_skin")] = "removed_skin" }
+
+        assertEquals(ChickenSkin.CLASSIC, ChickenSkinStore(dataStore).selected.first())
+    }
+
+    @Test
+    fun coinStore_CoinsAdded_TotalSaved() = runTest {
+        val store = CoinStore(createDataStore())
+        assertEquals(0, store.total.first())
+
+        store.add(1)
+        store.add(2)
+
+        assertEquals(3, store.total.first())
     }
 
     private fun TestScope.createDataStore(): DataStore<Preferences> =

@@ -2,6 +2,19 @@
     <dimen name="spacing_small">8dp</dimen>
     <dimen name="spacing_medium">12dp</dimen>
     <dimen name="spacing_large">24dp</dimen>
-    <dimen name="spacing_extra_large">32dp</dimen>
-    <dimen name="menu_button_width">200dp</dimen>
+
+    <dimen name="outline_width">4dp</dimen>
+    <dimen name="title_outline">11dp</dimen>
+    <dimen name="button_depth">4dp</dimen>
+    <dimen name="button_min_height">52dp</dimen>
+    <dimen name="button_icon_size">24dp</dimen>
+    <dimen name="pause_button_size">48dp</dimen>
+    <dimen name="menu_button_width">280dp</dimen>
+    <dimen name="menu_card_width">320dp</dimen>
+    <dimen name="lane_height">48dp</dimen>
+    <dimen name="price_coin_size">20dp</dimen>
+    <dimen name="customize_width">420dp</dimen>
+    <dimen name="skin_card_chicken_height">65dp</dimen>
+    <dimen name="chicken_height">104dp</dimen>
+    <dimen name="chicken_hidden">4dp</dimen>
 </resources>

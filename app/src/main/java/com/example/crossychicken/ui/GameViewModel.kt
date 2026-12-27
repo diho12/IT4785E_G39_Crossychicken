@@ -7,9 +7,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.crossychicken.CrossyChickenApplication
+import com.example.crossychicken.data.ChickenSkinRepository
+import com.example.crossychicken.data.CoinRepository
 import com.example.crossychicken.data.HighScoreRepository
 import com.example.crossychicken.data.SoundSettingsRepository
 import com.example.crossychicken.game.GameEngine
+import com.example.crossychicken.game.model.ChickenSkin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +22,9 @@ import kotlinx.coroutines.launch
 
 class GameViewModel(
     private val highScoreRepository: HighScoreRepository,
-    private val soundSettingsRepository: SoundSettingsRepository
+    private val soundSettingsRepository: SoundSettingsRepository,
+    private val chickenSkinRepository: ChickenSkinRepository,
+    private val coinRepository: CoinRepository
 ) : ViewModel() {
 
     /** Held here so a run survives the activity being recreated. */
@@ -35,9 +40,22 @@ class GameViewModel(
             }
         }
         viewModelScope.launch {
+            coinRepository.total.collect { coins -> _uiState.update { it.copy(coins = coins) } }
+        }
+        viewModelScope.launch {
+            chickenSkinRepository.owned.collect { owned ->
+                _uiState.update { it.copy(ownedSkins = owned) }
+            }
+        }
+        viewModelScope.launch {
             // read once: from here on toggleSound() is the only thing that changes it
             val soundOn = soundSettingsRepository.enabled.first()
             _uiState.update { it.copy(soundOn = soundOn) }
+        }
+        viewModelScope.launch {
+            // read once as well: afterwards only selectSkin() and buySkin() change it
+            val skin = chickenSkinRepository.selected.first()
+            _uiState.update { it.copy(skin = skin) }
         }
     }
 
@@ -48,6 +66,21 @@ class GameViewModel(
     fun resume() = show(Screen.PLAYING)
 
     fun goToMenu() = show(Screen.START)
+
+    fun customize() = show(Screen.CUSTOMIZE)
+
+    fun selectSkin(skin: ChickenSkin) {
+        if (skin !in _uiState.value.ownedSkins) return
+        _uiState.update { it.copy(skin = skin) }
+        viewModelScope.launch { chickenSkinRepository.select(skin) }
+    }
+
+    /** A chicken that was just bought is selected right away. */
+    fun buySkin(skin: ChickenSkin) {
+        viewModelScope.launch {
+            if (chickenSkinRepository.buy(skin)) _uiState.update { it.copy(skin = skin) }
+        }
+    }
 
     fun toggleSound() {
         val soundOn = !_uiState.value.soundOn
@@ -60,6 +93,11 @@ class GameViewModel(
         viewModelScope.launch { highScoreRepository.submit(score) }
     }
 
+    /** Called from the game thread for every coin, so none is lost if the app is closed. */
+    fun collectCoin() {
+        viewModelScope.launch { coinRepository.add(1) }
+    }
+
     private fun show(screen: Screen) {
         _uiState.update { it.copy(screen = screen) }
     }
@@ -68,7 +106,12 @@ class GameViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as CrossyChickenApplication).container
-                GameViewModel(container.highScoreRepository, container.soundSettingsRepository)
+                GameViewModel(
+                    container.highScoreRepository,
+                    container.soundSettingsRepository,
+                    container.chickenSkinRepository,
+                    container.coinRepository
+                )
             }
         }
     }

@@ -10,4 +10,8 @@ class Lane(
     val cars: List<Car> = emptyList<Car>(),
     val logs: List<WoodLog> = emptyList<WoodLog>(),
     val obstacles: Set<Int> = emptySet<Int>()
-)
+) {
+    /** Columns with a coin; only on grass, and never on an obstacle. */
+    var coins: Set<Int> = emptySet()
+        internal set
+}
