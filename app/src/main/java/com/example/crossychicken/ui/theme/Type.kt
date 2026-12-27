@@ -19,5 +19,7 @@ val Typography = Typography(
     // main button
     titleLarge = TextStyle(fontFamily = PressStart, fontSize = 20.sp, lineHeight = 28.sp),
     // other buttons and scores
-    titleMedium = TextStyle(fontFamily = PressStart, fontSize = 14.sp, lineHeight = 20.sp)
+    titleMedium = TextStyle(fontFamily = PressStart, fontSize = 14.sp, lineHeight = 20.sp),
+    // names on cards
+    labelLarge = TextStyle(fontFamily = PressStart, fontSize = 12.sp, lineHeight = 18.sp)
 )

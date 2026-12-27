@@ -36,7 +36,9 @@ class MainActivity : ComponentActivity() {
                     onPause = ::pauseGame,
                     onResume = ::resumeGame,
                     onMainMenu = ::toMenu,
-                    onToggleSound = viewModel::toggleSound
+                    onToggleSound = viewModel::toggleSound,
+                    onCustomize = viewModel::customize,
+                    onSelectSkin = viewModel::selectSkin
                 ) {
                     AndroidView(
                         factory = { gameView },
@@ -44,6 +46,7 @@ class MainActivity : ComponentActivity() {
                         update = { view ->
                             view.bestScore = uiState.bestScore
                             view.soundOn = uiState.soundOn
+                            view.skin = uiState.skin
                         }
                     )
                 }

@@ -27,6 +27,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.crossychicken.R
+import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.ui.components.ChickenPortrait
 import com.example.crossychicken.ui.components.GameButton
 import com.example.crossychicken.ui.components.SoundButton
@@ -59,6 +60,7 @@ fun PauseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun PauseMenu(
     soundOn: Boolean,
+    skin: ChickenSkin,
     onToggleSound: () -> Unit,
     onResume: () -> Unit,
     onRestart: () -> Unit,
@@ -80,7 +82,7 @@ fun PauseMenu(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // the chicken stands on the card
-            ChickenPortrait(Modifier.offset(y = dimensionResource(R.dimen.chicken_hidden)))
+            ChickenPortrait(skin, Modifier.offset(y = dimensionResource(R.dimen.chicken_hidden)))
             Surface(
                 modifier = Modifier.widthIn(max = dimensionResource(R.dimen.menu_card_width)),
                 shape = MaterialTheme.shapes.large,
@@ -142,6 +144,7 @@ private fun PauseMenuPreview() {
     CrossyChickenTheme(darkTheme = false) {
         PauseMenu(
             soundOn = true,
+            skin = ChickenSkin.CLASSIC,
             onToggleSound = {},
             onResume = {},
             onRestart = {},
@@ -156,6 +159,7 @@ private fun PauseMenuDarkPreview() {
     CrossyChickenTheme(darkTheme = true) {
         PauseMenu(
             soundOn = false,
+            skin = ChickenSkin.GOLDEN,
             onToggleSound = {},
             onResume = {},
             onRestart = {},

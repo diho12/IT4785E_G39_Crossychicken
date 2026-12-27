@@ -3,6 +3,9 @@ package com.example.crossychicken.data
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.example.crossychicken.game.model.ChickenSkin
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -37,6 +40,24 @@ class UserPreferencesStoreTest {
         store.setEnabled(false)
 
         assertFalse(store.enabled.first())
+    }
+
+    @Test
+    fun chickenSkinStore_SkinSelected_ChoiceSaved() = runTest {
+        val store = ChickenSkinStore(createDataStore())
+        assertEquals(ChickenSkin.CLASSIC, store.selected.first())
+
+        store.select(ChickenSkin.GOLDEN)
+
+        assertEquals(ChickenSkin.GOLDEN, store.selected.first())
+    }
+
+    @Test
+    fun chickenSkinStore_UnknownSkinSaved_ClassicUsed() = runTest {
+        val dataStore = createDataStore()
+        dataStore.edit { it[stringPreferencesKey("chicken_skin")] = "removed_skin" }
+
+        assertEquals(ChickenSkin.CLASSIC, ChickenSkinStore(dataStore).selected.first())
     }
 
     private fun TestScope.createDataStore(): DataStore<Preferences> =

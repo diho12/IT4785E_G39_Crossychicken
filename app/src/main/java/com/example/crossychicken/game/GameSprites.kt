@@ -8,6 +8,7 @@ import android.graphics.Matrix
 import android.graphics.Rect
 import androidx.annotation.DrawableRes
 import com.example.crossychicken.R
+import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.game.model.LogType
 import com.example.crossychicken.game.model.VehicleType
 import kotlin.math.ceil
@@ -38,6 +39,16 @@ fun LogType.drawableRes(length: Float): Int = when (this) {
     LogType.MOSSY -> if (length > 2f) R.drawable.log_mossy_long else R.drawable.log_mossy_short
 }
 
+@get:DrawableRes
+val ChickenSkin.topDrawableRes: Int
+    get() = when (this) {
+        ChickenSkin.CLASSIC -> R.drawable.chicken_top_classic
+        ChickenSkin.COCOA -> R.drawable.chicken_top_cocoa
+        ChickenSkin.MIDNIGHT -> R.drawable.chicken_top_midnight
+        ChickenSkin.BLOSSOM -> R.drawable.chicken_top_blossom
+        ChickenSkin.GOLDEN -> R.drawable.chicken_top_golden
+    }
+
 /** Plain grass comes up more often than the tufts. */
 val GRASS_TILES = listOf(
     R.drawable.grass_1,
@@ -59,7 +70,7 @@ class GameSprites(private val context: Context) {
     private lateinit var vehiclesLeft: Map<VehicleType, Bitmap>
     private lateinit var shortLogs: Map<LogType, Bitmap>
     private lateinit var longLogs: Map<LogType, Bitmap>
-    private lateinit var chickens: Map<Direction, Bitmap>
+    private lateinit var chickens: Map<ChickenSkin, Map<Direction, Bitmap>>
     private lateinit var oakTree: Bitmap
     private lateinit var pineTree: Bitmap
     private lateinit var grassRows: List<Bitmap>
@@ -87,9 +98,11 @@ class GameSprites(private val context: Context) {
         }
         shortLogs = LogType.entries.associateWith { enlarge(load(it.drawableRes(2f))) }
         longLogs = LogType.entries.associateWith { enlarge(load(it.drawableRes(3f))) }
-        val chicken = enlarge(load(R.drawable.chicken_top))
-        chickens = Direction.entries.associateWith { direction ->
-            chicken.transformed { preRotate(direction.degrees) }
+        chickens = ChickenSkin.entries.associateWith { skin ->
+            val chicken = enlarge(load(skin.topDrawableRes))
+            Direction.entries.associateWith { direction ->
+                chicken.transformed { preRotate(direction.degrees) }
+            }
         }
         oakTree = enlarge(load(R.drawable.tree_oak))
         pineTree = enlarge(load(R.drawable.tree_pine))
@@ -118,7 +131,8 @@ class GameSprites(private val context: Context) {
     fun log(type: LogType, length: Float): Bitmap =
         (if (length > 2f) longLogs else shortLogs).getValue(type)
 
-    fun chicken(facing: Direction): Bitmap = chickens.getValue(facing)
+    fun chicken(skin: ChickenSkin, facing: Direction): Bitmap =
+        chickens.getValue(skin).getValue(facing)
 
     /** Every third tree is a pine. */
     fun tree(row: Int, column: Int): Bitmap =

@@ -6,6 +6,7 @@ import android.content.Context
 interface AppContainer {
     val highScoreRepository: HighScoreRepository
     val soundSettingsRepository: SoundSettingsRepository
+    val chickenSkinRepository: ChickenSkinRepository
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -14,5 +15,8 @@ class DefaultAppContainer(context: Context) : AppContainer {
     override val highScoreRepository: HighScoreRepository by lazy { HighScoreStore(dataStore) }
     override val soundSettingsRepository: SoundSettingsRepository by lazy {
         SoundSettingsStore(dataStore)
+    }
+    override val chickenSkinRepository: ChickenSkinRepository by lazy {
+        ChickenSkinStore(dataStore)
     }
 }

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.game.model.Lane
 import com.example.crossychicken.game.model.LaneType
 import kotlin.math.roundToInt
@@ -13,6 +14,8 @@ import kotlin.math.roundToInt
 class GameRenderer(context: Context, private val engine: GameEngine) {
     private val sprites = GameSprites(context)
     private val linePaint = Paint()
+
+    @Volatile var skin = ChickenSkin.CLASSIC
     private var width = 0
     private var height = 0
     private var cell = 0f
@@ -35,7 +38,7 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
         for (row in rows) engine.lanes[row]?.let { drawObjects(canvas, it) }
         drawSprite(
             canvas,
-            sprites.chicken(engine.facing),
+            sprites.chicken(skin, engine.facing),
             engine.playerX,
             rowTop(engine.playerRow)
         )

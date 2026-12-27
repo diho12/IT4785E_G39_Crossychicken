@@ -14,9 +14,11 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.example.crossychicken.R
+import com.example.crossychicken.game.model.ChickenSkin
 import kotlin.math.roundToInt
 
 /** Like painterResource, but enlarged pixels stay sharp instead of getting blurred. */
@@ -26,15 +28,29 @@ fun pixelPainterResource(@DrawableRes id: Int): Painter {
     return remember(image) { BitmapPainter(image, filterQuality = FilterQuality.None) }
 }
 
-/** The chicken from the front, [R.dimen.chicken_height] tall or less if there is no room. */
+@get:DrawableRes
+private val ChickenSkin.portraitRes: Int
+    get() = when (this) {
+        ChickenSkin.CLASSIC -> R.drawable.chicken_classic
+        ChickenSkin.COCOA -> R.drawable.chicken_cocoa
+        ChickenSkin.MIDNIGHT -> R.drawable.chicken_midnight
+        ChickenSkin.BLOSSOM -> R.drawable.chicken_blossom
+        ChickenSkin.GOLDEN -> R.drawable.chicken_golden
+    }
+
+/** The chicken from the front, as tall as [height] or less if there is no room. */
 @Composable
-fun ChickenPortrait(modifier: Modifier = Modifier) {
-    val image = ImageBitmap.imageResource(R.drawable.chicken)
+fun ChickenPortrait(
+    skin: ChickenSkin,
+    modifier: Modifier = Modifier,
+    height: Dp = dimensionResource(R.dimen.chicken_height)
+) {
+    val image = ImageBitmap.imageResource(skin.portraitRes)
     Image(
-        painter = pixelPainterResource(R.drawable.chicken),
+        painter = pixelPainterResource(skin.portraitRes),
         contentDescription = null,
         modifier = modifier
-            .height(dimensionResource(R.dimen.chicken_height))
+            .height(height)
             .aspectRatio(
                 ratio = image.width / image.height.toFloat(),
                 matchHeightConstraintsFirst = true

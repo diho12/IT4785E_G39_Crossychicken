@@ -1,7 +1,9 @@
 package com.example.crossychicken.ui
 
+import com.example.crossychicken.fake.FakeChickenSkinRepository
 import com.example.crossychicken.fake.FakeHighScoreRepository
 import com.example.crossychicken.fake.FakeSoundSettingsRepository
+import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.rules.TestDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -16,14 +18,20 @@ class GameViewModelTest {
 
     private val highScores = FakeHighScoreRepository(best = SAVED_BEST)
     private val soundSettings = FakeSoundSettingsRepository(enabled = true)
-    private val viewModel by lazy { GameViewModel(highScores, soundSettings) }
+    private val chickenSkins = FakeChickenSkinRepository(selected = ChickenSkin.COCOA)
+    private val viewModel by lazy { GameViewModel(highScores, soundSettings, chickenSkins) }
 
     @Test
     fun gameViewModel_Initialization_StartScreenWithSavedValues() = runTest {
         soundSettings.setEnabled(false)
 
         assertEquals(
-            GameUiState(screen = Screen.START, soundOn = false, bestScore = SAVED_BEST),
+            GameUiState(
+                screen = Screen.START,
+                soundOn = false,
+                bestScore = SAVED_BEST,
+                skin = ChickenSkin.COCOA
+            ),
             viewModel.uiState.value
         )
     }
@@ -59,6 +67,17 @@ class GameViewModelTest {
         viewModel.toggleSound()
         assertTrue(viewModel.uiState.value.soundOn)
         assertTrue(soundSettings.enabled.value)
+    }
+
+    @Test
+    fun gameViewModel_SkinSelected_StateAndSettingUpdated() {
+        viewModel.customize()
+        assertEquals(Screen.CUSTOMIZE, viewModel.uiState.value.screen)
+
+        viewModel.selectSkin(ChickenSkin.GOLDEN)
+
+        assertEquals(ChickenSkin.GOLDEN, viewModel.uiState.value.skin)
+        assertEquals(ChickenSkin.GOLDEN, chickenSkins.selected.value)
     }
 
     private companion object {

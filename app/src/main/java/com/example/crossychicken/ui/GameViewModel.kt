@@ -7,9 +7,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.crossychicken.CrossyChickenApplication
+import com.example.crossychicken.data.ChickenSkinRepository
 import com.example.crossychicken.data.HighScoreRepository
 import com.example.crossychicken.data.SoundSettingsRepository
 import com.example.crossychicken.game.GameEngine
+import com.example.crossychicken.game.model.ChickenSkin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +21,8 @@ import kotlinx.coroutines.launch
 
 class GameViewModel(
     private val highScoreRepository: HighScoreRepository,
-    private val soundSettingsRepository: SoundSettingsRepository
+    private val soundSettingsRepository: SoundSettingsRepository,
+    private val chickenSkinRepository: ChickenSkinRepository
 ) : ViewModel() {
 
     /** Held here so a run survives the activity being recreated. */
@@ -39,6 +42,11 @@ class GameViewModel(
             val soundOn = soundSettingsRepository.enabled.first()
             _uiState.update { it.copy(soundOn = soundOn) }
         }
+        viewModelScope.launch {
+            // read once as well: afterwards only selectSkin() changes it
+            val skin = chickenSkinRepository.selected.first()
+            _uiState.update { it.copy(skin = skin) }
+        }
     }
 
     fun play() = show(Screen.PLAYING)
@@ -48,6 +56,13 @@ class GameViewModel(
     fun resume() = show(Screen.PLAYING)
 
     fun goToMenu() = show(Screen.START)
+
+    fun customize() = show(Screen.CUSTOMIZE)
+
+    fun selectSkin(skin: ChickenSkin) {
+        _uiState.update { it.copy(skin = skin) }
+        viewModelScope.launch { chickenSkinRepository.select(skin) }
+    }
 
     fun toggleSound() {
         val soundOn = !_uiState.value.soundOn
@@ -68,7 +83,11 @@ class GameViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as CrossyChickenApplication).container
-                GameViewModel(container.highScoreRepository, container.soundSettingsRepository)
+                GameViewModel(
+                    container.highScoreRepository,
+                    container.soundSettingsRepository,
+                    container.chickenSkinRepository
+                )
             }
         }
     }

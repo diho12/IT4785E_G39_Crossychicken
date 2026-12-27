@@ -34,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.example.crossychicken.R
 import com.example.crossychicken.game.drawableRes
+import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.game.model.LogType
 import com.example.crossychicken.game.model.VehicleType
 import com.example.crossychicken.ui.components.ChickenPortrait
@@ -60,8 +61,10 @@ private fun mover(type: VehicleType) = Mover(type.drawableRes, type.length)
 fun StartScreen(
     best: Int,
     soundOn: Boolean,
+    skin: ChickenSkin,
     onToggleSound: () -> Unit,
     onPlay: () -> Unit,
+    onCustomize: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxSize()) {
@@ -92,7 +95,7 @@ fun StartScreen(
 
         Column(
             modifier = Modifier
-                .weight(1.2f)
+                .weight(1.4f)
                 .fillMaxWidth()
                 .grassTiles()
                 .navigationBarsPadding()
@@ -104,7 +107,7 @@ fun StartScreen(
                 .widthIn(max = dimensionResource(R.dimen.menu_button_width))
                 .fillMaxWidth()
             // gives way to the buttons when the screen is short
-            ChickenPortrait(Modifier.weight(1f, fill = false))
+            ChickenPortrait(skin, Modifier.weight(1f, fill = false))
             Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)))
             GameButton(
                 text = stringResource(R.string.play),
@@ -113,7 +116,14 @@ fun StartScreen(
                 modifier = buttonModifier,
                 primary = true
             )
-            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)))
+            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_small)))
+            GameButton(
+                text = stringResource(R.string.customize),
+                icon = R.drawable.ic_customize,
+                onClick = onCustomize,
+                modifier = buttonModifier
+            )
+            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_small)))
             SoundButton(soundOn, onToggleSound, buttonModifier)
         }
     }
@@ -175,7 +185,14 @@ private fun BestScore(best: Int, modifier: Modifier = Modifier) {
 @Composable
 private fun StartScreenPreview() {
     CrossyChickenTheme(darkTheme = false) {
-        StartScreen(best = 42, soundOn = true, onToggleSound = {}, onPlay = {})
+        StartScreen(
+            best = 42,
+            soundOn = true,
+            skin = ChickenSkin.CLASSIC,
+            onToggleSound = {},
+            onPlay = {},
+            onCustomize = {}
+        )
     }
 }
 
@@ -183,6 +200,13 @@ private fun StartScreenPreview() {
 @Composable
 private fun StartScreenDarkPreview() {
     CrossyChickenTheme(darkTheme = true) {
-        StartScreen(best = 42, soundOn = false, onToggleSound = {}, onPlay = {})
+        StartScreen(
+            best = 42,
+            soundOn = false,
+            skin = ChickenSkin.GOLDEN,
+            onToggleSound = {},
+            onPlay = {},
+            onCustomize = {}
+        )
     }
 }

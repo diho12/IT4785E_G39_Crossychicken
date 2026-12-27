@@ -10,6 +10,7 @@ import android.view.SurfaceView
 import androidx.core.content.res.ResourcesCompat
 import com.example.crossychicken.R
 import com.example.crossychicken.data.SoundManager
+import com.example.crossychicken.game.model.ChickenSkin
 import kotlin.math.abs
 
 class GameView(context: Context, private val engine: GameEngine = GameEngine()) :
@@ -96,6 +97,12 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
         get() = sounds.enabled
         set(value) {
             sounds.enabled = value
+        }
+
+    var skin: ChickenSkin
+        get() = renderer.skin
+        set(value) {
+            renderer.skin = value
         }
 
     fun release() {
