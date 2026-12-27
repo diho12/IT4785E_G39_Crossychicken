@@ -8,13 +8,15 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sign
 import kotlin.random.Random
 
 enum class Direction { UP, DOWN, LEFT, RIGHT }
 
 enum class GameEvent { HOP, HIT, SPLASH }
 
-class GameEngine {
+/** Pass a seeded [random] to get the same map every time, for example in tests. */
+class GameEngine(private val random: Random = Random.Default) {
     val cols = 9
     private val _lanes = HashMap<Int, Lane>()
     val lanes: Map<Int, Lane> get() = _lanes
@@ -78,14 +80,14 @@ class GameEngine {
 
         if (runLeft <= 0) {
             runType = if (runType == LaneType.GRASS) {
-                if (Random.nextBoolean()) LaneType.ROAD else LaneType.RIVER
+                if (random.nextBoolean()) LaneType.ROAD else LaneType.RIVER
             } else {
                 LaneType.GRASS
             }
             runLeft = if (runType == LaneType.GRASS) {
-                Random.nextInt(grassMin, grassMax + 1) // inclusive of grassMax
+                random.nextInt(grassMin, grassMax + 1) // inclusive of grassMax
             } else {
-                Random.nextInt(hazardMin, hazardMax + 1)
+                random.nextInt(hazardMin, hazardMax + 1)
             }
         }
         runLeft--
@@ -94,38 +96,51 @@ class GameEngine {
 
     private fun createLane(row: Int): Lane {
         val type = nextType(row)
-        val dir = if (Random.nextBoolean()) 1f else -1f
+        val dir = laneDirection(row, type)
         return when (type) {
             LaneType.ROAD -> {
                 prevRowHadObstacles = false
-                val speed = dir * (1.5f + Random.nextFloat() * 2.5f)
-                val count = Random.nextInt(2, 4)
-                val length = if (Random.nextBoolean()) 1.5f else 2f
+                val speed = dir * (1.5f + random.nextFloat() * 2.5f)
+                val count = random.nextInt(2, 4)
+                val length = if (random.nextBoolean()) 1.5f else 2f
                 val gap = span / count
-                val cars = List(count) { i -> Car(-3f + i * gap + Random.nextFloat(), length) }
+                val cars = List(count) { i -> Car(-3f + i * gap + random.nextFloat(), length) }
                 Lane(row, type, speed, cars = cars)
             }
 
             LaneType.RIVER -> {
                 prevRowHadObstacles = false
-                val speed = dir * (1f + Random.nextFloat() * 1.5f)
+                val speed = dir * (1f + random.nextFloat() * 1.5f)
                 val count = 3
-                val length = 2f + Random.nextInt(0, 2)
+                val length = 2f + random.nextInt(0, 2)
                 val gap = span / count
-                val offset = Random.nextFloat() * gap
+                val offset = random.nextFloat() * gap
                 val logs = List(count) { i -> WoodLog(-3f + offset + i * gap, length) }
                 Lane(row, type, speed, logs = logs)
             }
 
             LaneType.GRASS -> {
                 var obstacles = emptySet<Int>()
-                if (row > 2 && !prevRowHadObstacles && Random.nextFloat() < 0.6f) {
-                    val count = Random.nextInt(1, 5) // 1..4 trees
-                    obstacles = (0 until cols).shuffled().take(count).toSet()
+                if (row > 2 && !prevRowHadObstacles && random.nextFloat() < 0.6f) {
+                    val count = random.nextInt(1, 5) // 1..4 trees
+                    obstacles = (0 until cols).shuffled(random).take(count).toSet()
                 }
                 prevRowHadObstacles = obstacles.isNotEmpty()
                 Lane(row, type, obstacles = obstacles)
             }
+        }
+    }
+
+    /**
+     * Neighbouring river rows flow in opposite directions. With similar speeds in the same
+     * direction their logs could stay out of reach of each other, leaving no way across.
+     */
+    private fun laneDirection(row: Int, type: LaneType): Float {
+        val previous = lanes[row - 1]
+        return when {
+            type == LaneType.RIVER && previous?.type == LaneType.RIVER -> -sign(previous.speed)
+            random.nextBoolean() -> 1f
+            else -> -1f
         }
     }
 
