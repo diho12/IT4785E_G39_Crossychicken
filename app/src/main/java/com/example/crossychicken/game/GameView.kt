@@ -1,16 +1,18 @@
 package com.example.crossychicken.game
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Typeface
+import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import androidx.core.content.res.ResourcesCompat
 import com.example.crossychicken.R
 import com.example.crossychicken.data.SoundManager
-import com.example.crossychicken.game.model.LaneType
+import com.example.crossychicken.game.model.ChickenSkin
 import kotlin.math.abs
 
 class GameView(context: Context, private val engine: GameEngine = GameEngine()) :
@@ -30,16 +32,26 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
 
     @Volatile var bestScore = 0
 
+    @Volatile var coins = 0
+
+    /** Called on the game thread for every coin the chicken picks up. */
+    @Volatile var onCoinCollected: (() -> Unit)? = null
+
     /** Called on the game thread with the final score when a run ends. */
     @Volatile var onGameOver: ((Int) -> Unit)? = null
 
-    private val paint = Paint()
+    private val renderer = GameRenderer(context, engine)
     private val textPaint = Paint().apply {
         isAntiAlias = true
-        color = Color.WHITE
-        typeface = Typeface.DEFAULT_BOLD
+        typeface = ResourcesCompat.getFont(context, R.font.press_start_2p)
     }
 
+    private val coinIcon = BitmapFactory.decodeResource(
+        resources,
+        R.drawable.coin_1,
+        BitmapFactory.Options().apply { inScaled = false }
+    )
+    private val coinBounds = RectF()
     private val sounds = SoundManager(context)
     private var newRecord = false
     private var scoreSaved = false
@@ -52,8 +64,15 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
         engine.onEvent = { event ->
             when (event) {
                 GameEvent.HOP -> sounds.playHop()
+
                 GameEvent.HIT -> sounds.playHit()
+
                 GameEvent.SPLASH -> sounds.playSplash()
+
+                GameEvent.COIN -> {
+                    sounds.playCoin()
+                    onCoinCollected?.invoke()
+                }
             }
         }
     }
@@ -98,6 +117,12 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
         get() = sounds.enabled
         set(value) {
             sounds.enabled = value
+        }
+
+    var skin: ChickenSkin
+        get() = renderer.skin
+        set(value) {
+            renderer.skin = value
         }
 
     fun release() {
@@ -187,133 +212,69 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
     }
 
     internal fun drawScene(canvas: Canvas) {
-        canvas.drawColor(COLOR_GRASS_LIGHT)
+        renderer.draw(canvas, width, height)
         val cell = cellSize()
-        val visibleRows = (height / cell).toInt() + 2
-        val first = engine.cameraRow.toInt() - 1
+        drawHud(canvas, cell)
+        if (engine.deathAnimationDone) drawGameOver(canvas, cell)
+    }
 
-        // lanes
-        for (r in first..first + visibleRows + 1) {
-            val lane = engine.lanes[r] ?: continue
-            val y = height - (r - engine.cameraRow + 1) * cell
-
-            when (lane.type) {
-                LaneType.GRASS -> {
-                    for (c in 0 until engine.cols) {
-                        paint.color = if ((r + c) % 2 == 0) COLOR_GRASS_LIGHT else COLOR_GRASS_DARK
-                        canvas.drawRect(c * cell, y, (c + 1) * cell, y + cell, paint)
-                    }
-                    for (c in lane.obstacles) {
-                        paint.color = COLOR_TRUNK // trunk
-                        canvas.drawRect(
-                            c * cell + cell * 0.42f,
-                            y + cell * 0.55f,
-                            c * cell + cell * 0.58f,
-                            y + cell * 0.95f,
-                            paint
-                        )
-                        paint.color = COLOR_FOLIAGE // foliage
-                        canvas.drawCircle(
-                            c * cell + cell * 0.5f,
-                            y + cell * 0.42f,
-                            cell * 0.36f,
-                            paint
-                        )
-                    }
-                }
-
-                LaneType.ROAD -> {
-                    paint.color = COLOR_ROAD
-                    canvas.drawRect(0f, y, width.toFloat(), y + cell, paint)
-                    paint.color = COLOR_CAR
-                    for (car in lane.cars) {
-                        canvas.drawRect(
-                            car.x * cell,
-                            y + cell * 0.15f,
-                            (car.x + car.length) * cell,
-                            y + cell * 0.85f,
-                            paint
-                        )
-                    }
-                }
-
-                LaneType.RIVER -> {
-                    paint.color = COLOR_RIVER
-                    canvas.drawRect(0f, y, width.toFloat(), y + cell, paint)
-                    paint.color = COLOR_LOG
-                    for (log in lane.logs) {
-                        canvas.drawRect(
-                            log.x * cell,
-                            y + cell * 0.15f,
-                            (log.x + log.length) * cell,
-                            y + cell * 0.85f,
-                            paint
-                        )
-                    }
-                }
-            }
-        }
-
-        // chicken (placeholder rectangle)
-        val py = height - (engine.playerRow - engine.cameraRow + 1) * cell
-        paint.color = Color.WHITE
-        canvas.drawRect(
-            engine.playerX * cell + 8,
-            py + 8,
-            (engine.playerX + 1) * cell - 8,
-            py + cell - 8,
-            paint
+    /** Score, best score and coins in one line, shrunk if needed to stay clear of the pause button. */
+    private fun drawHud(canvas: Canvas, cell: Float) {
+        val score = resources.getString(
+            R.string.hud_score,
+            engine.bestRow,
+            maxOf(bestScore, engine.bestRow)
         )
+        val coinText = coins.toString()
+        val left = cell * 0.2f
+        val room = width - left - resources.getDimension(R.dimen.pause_button_size) -
+            2 * resources.getDimension(R.dimen.spacing_small)
+        // the font is monospaced: letters are as wide as the text size
+        val letters = score.length + coinText.length + COIN_LETTERS
+        val size = minOf(cell * 0.3f, room / letters)
 
-        // score
         textPaint.textAlign = Paint.Align.LEFT
-        textPaint.textSize = cell * 0.6f
-        canvas.drawText(
-            resources.getString(
-                R.string.hud_score,
-                engine.bestRow,
-                maxOf(bestScore, engine.bestRow)
-            ),
-            24f,
-            cell * 0.8f,
-            textPaint
-        )
+        val baseline = cell * 0.8f
+        drawLabel(canvas, score, left, baseline, size)
+        val coinLeft = left + (score.length + 1) * size
+        val coinSize = size * COIN_ICON_SCALE
+        val coinTop = baseline - size / 2f - coinSize / 2f
+        coinBounds.set(coinLeft, coinTop, coinLeft + coinSize, coinTop + coinSize)
+        canvas.drawBitmap(coinIcon, null, coinBounds, null)
+        drawLabel(canvas, coinText, coinLeft + coinSize, baseline, size)
+    }
 
-        // game over overlay
-        if (!engine.alive) {
-            canvas.drawColor(COLOR_GAME_OVER_DIM)
-            textPaint.textAlign = Paint.Align.CENTER
-            textPaint.textSize = cell * 1.0f
-            canvas.drawText(
-                resources.getString(R.string.game_over),
-                width / 2f,
-                height * 0.40f,
-                textPaint
-            )
-            textPaint.textSize = cell * 0.55f
-            canvas.drawText(
-                resources.getString(R.string.final_score, engine.bestRow),
-                width / 2f,
-                height * 0.48f,
-                textPaint
-            )
-            canvas.drawText(
-                if (newRecord) {
-                    resources.getString(R.string.new_best)
-                } else {
-                    resources.getString(R.string.best_score, bestScore)
-                },
-                width / 2f,
-                height * 0.54f,
-                textPaint
-            )
-            canvas.drawText(
-                resources.getString(R.string.tap_to_restart),
-                width / 2f,
-                height * 0.62f,
-                textPaint
-            )
+    private fun drawGameOver(canvas: Canvas, cell: Float) {
+        canvas.drawColor(COLOR_GAME_OVER_DIM)
+        textPaint.textAlign = Paint.Align.CENTER
+        val center = width / 2f
+        val best = if (newRecord) {
+            resources.getString(R.string.new_best)
+        } else {
+            resources.getString(R.string.best_score, bestScore)
         }
+        val score = resources.getString(R.string.final_score, engine.bestRow)
+        val restart = resources.getString(R.string.tap_to_restart)
+        drawLabel(
+            canvas,
+            resources.getString(R.string.game_over),
+            center,
+            height * 0.40f,
+            cell * 0.8f
+        )
+        drawLabel(canvas, score, center, height * 0.48f, cell * 0.45f)
+        drawLabel(canvas, best, center, height * 0.54f, cell * 0.45f)
+        drawLabel(canvas, restart, center, height * 0.62f, cell * 0.45f)
+    }
+
+    /** Pixel text with a hard shadow, so it stays readable on any background. */
+    private fun drawLabel(canvas: Canvas, text: String, x: Float, y: Float, size: Float) {
+        textPaint.textSize = size
+        val shadow = size / GLYPH_PIXELS
+        textPaint.color = COLOR_TEXT_SHADOW
+        canvas.drawText(text, x + shadow, y + shadow, textPaint)
+        textPaint.color = Color.WHITE
+        canvas.drawText(text, x, y, textPaint)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -342,15 +303,15 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
         return true
     }
 
-    companion object {
-        private val COLOR_GRASS_LIGHT = Color.parseColor("#7CCB5B")
-        private val COLOR_GRASS_DARK = Color.parseColor("#6FBF4F")
-        private val COLOR_TRUNK = Color.parseColor("#5D4037")
-        private val COLOR_FOLIAGE = Color.parseColor("#1B5E20")
-        private val COLOR_ROAD = Color.parseColor("#555555")
-        private val COLOR_CAR = Color.parseColor("#D32F2F")
-        private val COLOR_RIVER = Color.parseColor("#4DA6FF")
-        private val COLOR_LOG = Color.parseColor("#8D5524")
-        private val COLOR_GAME_OVER_DIM = Color.argb(150, 0, 0, 0)
+    private companion object {
+        val COLOR_GAME_OVER_DIM = Color.argb(150, 0, 0, 0)
+        val COLOR_TEXT_SHADOW = Color.parseColor("#1F1A2B")
+
+        /** Letters in the font are drawn on an 8 x 8 grid. */
+        const val GLYPH_PIXELS = 8
+
+        /** The coin picture is twice as large as a letter, with one letter of space before it. */
+        const val COIN_ICON_SCALE = 2f
+        const val COIN_LETTERS = 3
     }
 }

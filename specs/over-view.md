@@ -1,4 +1,4 @@
-# Crossy Chicken — Project Overview
+# Crossy2D — Project Overview
 
 > **IT4785E - Nhóm 39** | Game arcade 2D dạng lưới (grid-based) trên Android, lấy cảm hứng từ *Crossy Road*.
 

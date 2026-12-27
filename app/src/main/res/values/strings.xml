@@ -1,20 +1,40 @@
 <resources>
-    <string name="app_name">Crossy Chicken</string>
+    <string name="app_name">Crossy2D</string>
 
     <!-- Menus -->
     <string name="play">Play</string>
     <string name="best_score">Best: %1$d</string>
+    <string name="coins">Coins</string>
     <string name="sound_on">Sound: On</string>
     <string name="sound_off">Sound: Off</string>
     <string name="paused">Paused</string>
     <string name="pause">Pause</string>
-    <string name="pause_symbol" translatable="false">II</string>
     <string name="resume">Resume</string>
     <string name="restart">Restart</string>
     <string name="main_menu">Main Menu</string>
 
+    <!-- Customize -->
+    <string name="customize">Customize</string>
+    <string name="choose_chicken">Choose your chicken</string>
+    <string name="skin_classic">Classic</string>
+    <string name="skin_cocoa">Cocoa</string>
+    <string name="skin_midnight">Midnight</string>
+    <string name="skin_blossom">Blossom</string>
+    <string name="skin_golden">Golden</string>
+    <string name="done">Done</string>
+    <string name="owned">Owned</string>
+    <string name="locked">Locked</string>
+    <string name="unlock">Unlock</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="unlock_question">Unlock for %1$d coins?</string>
+    <plurals name="coins_missing">
+        <item quantity="one">You need %1$d more coin.</item>
+        <item quantity="other">You need %1$d more coins.</item>
+    </plurals>
+
     <!-- Drawn on the game canvas -->
-    <string name="hud_score">"Score: %1$d   Best: %2$d"</string>
+    <string name="hud_score">"Score:%1$d Best:%2$d"</string>
     <string name="game_over">Game Over</string>
     <string name="final_score">Score: %1$d</string>
     <string name="new_best">New best!</string>

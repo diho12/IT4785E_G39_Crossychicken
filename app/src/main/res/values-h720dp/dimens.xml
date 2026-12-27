@@ -1,0 +1,5 @@
+<!-- Screens with room to spare -->
+<resources>
+    <dimen name="lane_height">60dp</dimen>
+    <dimen name="skin_card_chicken_height">104dp</dimen>
+</resources>

@@ -3,18 +3,28 @@ package com.example.crossychicken.game
 import com.example.crossychicken.game.model.Car
 import com.example.crossychicken.game.model.Lane
 import com.example.crossychicken.game.model.LaneType
+import com.example.crossychicken.game.model.LogType
+import com.example.crossychicken.game.model.VehicleType
 import com.example.crossychicken.game.model.WoodLog
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sign
 import kotlin.random.Random
 
 enum class Direction { UP, DOWN, LEFT, RIGHT }
 
-enum class GameEvent { HOP, HIT, SPLASH }
+enum class GameEvent { HOP, HIT, SPLASH, COIN }
 
-class GameEngine {
+/** Decides which animation is shown: a puff of feathers or a splash. */
+enum class DeathCause { HIT, DROWNED }
+
+/** How long the chicken takes to disappear, in seconds. */
+const val DEATH_ANIMATION_SECONDS = 0.6f
+
+/** Pass a seeded [random] to get the same map every time, for example in tests. */
+class GameEngine(private val random: Random = Random.Default) {
     val cols = 9
     private val _lanes = HashMap<Int, Lane>()
     val lanes: Map<Int, Lane> get() = _lanes
@@ -26,8 +36,18 @@ class GameEngine {
         private set
     var bestRow = 0
         private set
+    var facing = Direction.UP
+        private set
     var alive = true
         private set
+    var deathCause: DeathCause? = null
+        private set
+
+    /** Seconds since the chicken died. */
+    var deadTimer = 0f
+        private set
+    val deathAnimationDone: Boolean
+        get() = !alive && deadTimer >= DEATH_ANIMATION_SECONDS
     var onEvent: ((GameEvent) -> Unit)? = null
 
     private val span = cols + 4f // movers live in x range [-3, cols+1)
@@ -36,7 +56,6 @@ class GameEngine {
     private var runType = LaneType.GRASS
     private var runLeft = 0
     private var prevRowHadObstacles = false
-    private var deadTimer = 0f
 
     @Volatile private var resetRequested = false
     private var started = false
@@ -62,7 +81,9 @@ class GameEngine {
         playerRow = 0
         playerX = (cols / 2).toFloat()
         bestRow = 0
+        facing = Direction.UP
         deadTimer = 0f
+        deathCause = null
         alive = true
     }
 
@@ -74,18 +95,18 @@ class GameEngine {
     private val hazardMax = 3
 
     private fun nextType(row: Int): LaneType {
-        if (row <= 2) return LaneType.GRASS // safe start area
+        if (row <= LAST_START_ROW) return LaneType.GRASS // safe start area
 
         if (runLeft <= 0) {
             runType = if (runType == LaneType.GRASS) {
-                if (Random.nextBoolean()) LaneType.ROAD else LaneType.RIVER
+                if (random.nextBoolean()) LaneType.ROAD else LaneType.RIVER
             } else {
                 LaneType.GRASS
             }
             runLeft = if (runType == LaneType.GRASS) {
-                Random.nextInt(grassMin, grassMax + 1) // inclusive of grassMax
+                random.nextInt(grassMin, grassMax + 1) // inclusive of grassMax
             } else {
-                Random.nextInt(hazardMin, hazardMax + 1)
+                random.nextInt(hazardMin, hazardMax + 1)
             }
         }
         runLeft--
@@ -94,34 +115,39 @@ class GameEngine {
 
     private fun createLane(row: Int): Lane {
         val type = nextType(row)
-        val dir = if (Random.nextBoolean()) 1f else -1f
+        val dir = laneDirection(row, type)
         return when (type) {
             LaneType.ROAD -> {
                 prevRowHadObstacles = false
-                val speed = dir * (1.5f + Random.nextFloat() * 2.5f)
-                val count = Random.nextInt(2, 4)
-                val length = if (Random.nextBoolean()) 1.5f else 2f
+                val speed = dir * (1.5f + random.nextFloat() * 2.5f)
+                val count = random.nextInt(2, 4)
+                // trucks and tankers only drive in lanes with room to spare
+                val types = if (count == 2) VehicleType.entries else SHORT_VEHICLES
                 val gap = span / count
-                val cars = List(count) { i -> Car(-3f + i * gap + Random.nextFloat(), length) }
+                val cars = List(count) { i ->
+                    Car(-3f + i * gap + random.nextFloat(), types.random(random))
+                }
                 Lane(row, type, speed, cars = cars)
             }
 
             LaneType.RIVER -> {
                 prevRowHadObstacles = false
-                val speed = dir * (1f + Random.nextFloat() * 1.5f)
+                val speed = dir * (1f + random.nextFloat() * 1.5f)
                 val count = 3
-                val length = 2f + Random.nextInt(0, 2)
+                val length = 2f + random.nextInt(0, 2)
                 val gap = span / count
-                val offset = Random.nextFloat() * gap
-                val logs = List(count) { i -> WoodLog(-3f + offset + i * gap, length) }
+                val offset = random.nextFloat() * gap
+                val logs = List(count) { i ->
+                    WoodLog(-3f + offset + i * gap, length, LogType.entries.random(random))
+                }
                 Lane(row, type, speed, logs = logs)
             }
 
             LaneType.GRASS -> {
                 var obstacles = emptySet<Int>()
-                if (row > 2 && !prevRowHadObstacles && Random.nextFloat() < 0.6f) {
-                    val count = Random.nextInt(1, 5) // 1..4 trees
-                    obstacles = (0 until cols).shuffled().take(count).toSet()
+                if (row > LAST_START_ROW && !prevRowHadObstacles && random.nextFloat() < 0.6f) {
+                    val count = random.nextInt(1, 5) // 1..4 trees
+                    obstacles = (0 until cols).shuffled(random).take(count).toSet()
                 }
                 prevRowHadObstacles = obstacles.isNotEmpty()
                 Lane(row, type, obstacles = obstacles)
@@ -129,10 +155,45 @@ class GameEngine {
         }
     }
 
+    /**
+     * Spreads coins over the empty blocks of the grass section that ends at [lastRow].
+     * Sections are at most as long as the rows generated ahead of the screen, so the
+     * coins are always in place before the player can see the grass.
+     */
+    private fun placeCoins(lastRow: Int) {
+        val section = generateSequence(lastRow) { it - 1 }
+            .map { lanes[it] }
+            .takeWhile { it?.type == LaneType.GRASS }
+            .filterNotNull()
+            .toList()
+        val emptyBlocks = section.flatMap { lane ->
+            (0 until cols).filter { it !in lane.obstacles }.map { column -> lane to column }
+        }
+        val amount = 1 + section.last().row / POINTS_PER_EXTRA_COIN
+        emptyBlocks.shuffled(random).take(amount).forEach { (lane, column) ->
+            lane.coins += column
+        }
+    }
+
+    /**
+     * Neighbouring river rows flow in opposite directions. With similar speeds in the same
+     * direction their logs could stay out of reach of each other, leaving no way across.
+     */
+    private fun laneDirection(row: Int, type: LaneType): Float {
+        val previous = lanes[row - 1]
+        return when {
+            type == LaneType.RIVER && previous?.type == LaneType.RIVER -> -sign(previous.speed)
+            random.nextBoolean() -> 1f
+            else -> -1f
+        }
+    }
+
     private fun ensureLanes(untilRow: Int) {
         while (generatedUpTo < untilRow) {
             generatedUpTo++
             _lanes[generatedUpTo] = createLane(generatedUpTo)
+            val sectionEnds = runType == LaneType.GRASS && runLeft == 0
+            if (generatedUpTo > LAST_START_ROW && sectionEnds) placeCoins(generatedUpTo)
         }
     }
 
@@ -145,6 +206,7 @@ class GameEngine {
         val rowBefore = playerRow
         val xBefore = playerX
         val col = playerX.roundToInt()
+        facing = dir // the chicken turns even when a tree is in the way
 
         when (dir) {
             Direction.UP -> if (!isBlocked(playerRow + 1, col)) playerRow++
@@ -168,9 +230,18 @@ class GameEngine {
         if (lanes[playerRow]?.type != LaneType.RIVER) {
             playerX = playerX.roundToInt().coerceIn(0, cols - 1).toFloat()
         }
+        collectCoin()
         bestRow = max(bestRow, playerRow)
         // auto-scroll starts on the first real step forward
         if (playerRow > rowBefore) started = true
+    }
+
+    private fun collectCoin() {
+        val lane = lanes[playerRow] ?: return
+        val column = playerX.roundToInt()
+        if (column !in lane.coins) return
+        lane.coins -= column
+        onEvent?.invoke(GameEvent.COIN)
     }
 
     private fun moveObjects(dt: Float) {
@@ -214,9 +285,10 @@ class GameEngine {
         return playerX < -0.5f || playerX > cols - 0.5f
     }
 
-    private fun die(event: GameEvent) {
+    private fun die(cause: DeathCause) {
         alive = false
-        onEvent?.invoke(event)
+        deathCause = cause
+        onEvent?.invoke(if (cause == DeathCause.HIT) GameEvent.HIT else GameEvent.SPLASH)
     }
 
     fun update(rawDt: Float, visibleRows: Int) {
@@ -230,7 +302,7 @@ class GameEngine {
             deadTimer += dt
             var tapped = false
             while (inputQueue.poll() != null) tapped = true
-            if (tapped && deadTimer > 0.5f) reset()
+            if (tapped && deathAnimationDone) reset()
             return
         }
 
@@ -240,9 +312,9 @@ class GameEngine {
         moveObjects(dt)
 
         when {
-            hitByCar() -> die(GameEvent.HIT)
-            riverKills(dt) -> die(GameEvent.SPLASH)
-            playerRow < cameraRow - 0.9f -> die(GameEvent.HIT) // fell behind the camera
+            hitByCar() -> die(DeathCause.HIT)
+            riverKills(dt) -> die(DeathCause.DROWNED)
+            playerRow < cameraRow - 0.9f -> die(DeathCause.HIT) // fell behind the camera
         }
 
         if (started) cameraRow += min(1.2f, 0.4f + bestRow * 0.005f) * dt // rows/second
@@ -250,5 +322,11 @@ class GameEngine {
         if (target > cameraRow) cameraRow += (target - cameraRow) * min(1f, 8f * dt)
 
         _lanes.keys.removeAll { it < cameraRow.toInt() - 5 }
+    }
+
+    private companion object {
+        const val LAST_START_ROW = 2
+        const val POINTS_PER_EXTRA_COIN = 50
+        val SHORT_VEHICLES = listOf(VehicleType.RED_CAR, VehicleType.BLUE_CAR, VehicleType.SUV)
     }
 }

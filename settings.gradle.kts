@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Crossy Chicken"
+rootProject.name = "Crossy2D"
 include(":app")
  

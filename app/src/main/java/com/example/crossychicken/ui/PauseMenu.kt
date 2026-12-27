@@ -1,100 +1,139 @@
 package com.example.crossychicken.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.sp
 import com.example.crossychicken.R
+import com.example.crossychicken.game.model.ChickenSkin
+import com.example.crossychicken.ui.components.ChickenPortrait
+import com.example.crossychicken.ui.components.GameButton
+import com.example.crossychicken.ui.components.SoundButton
+import com.example.crossychicken.ui.components.pixelPainterResource
 import com.example.crossychicken.ui.theme.CrossyChickenTheme
 import com.example.crossychicken.ui.theme.PauseScrim
 
 @Composable
 fun PauseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.pause)
     Box(modifier.fillMaxSize()) {
-        OutlinedButton(
+        Surface(
             onClick = onClick,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
                 .padding(dimensionResource(R.dimen.spacing_small))
-                .semantics { contentDescription = description }
-        ) { Text(stringResource(R.string.pause_symbol), fontWeight = FontWeight.Bold) }
+                .size(dimensionResource(R.dimen.pause_button_size)),
+            shape = MaterialTheme.shapes.small,
+            border = outline()
+        ) {
+            Icon(
+                painter = pixelPainterResource(R.drawable.ic_pause),
+                contentDescription = stringResource(R.string.pause),
+                modifier = Modifier.padding(dimensionResource(R.dimen.spacing_medium))
+            )
+        }
     }
 }
 
 @Composable
 fun PauseMenu(
     soundOn: Boolean,
+    skin: ChickenSkin,
     onToggleSound: () -> Unit,
     onResume: () -> Unit,
     onRestart: () -> Unit,
     onMainMenu: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val buttonModifier = Modifier.width(dimensionResource(R.dimen.menu_button_width))
-    val buttonSpacing = Modifier.height(dimensionResource(R.dimen.spacing_medium))
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(PauseScrim)
-            .clickable(onClick = {}),
+            .clickable(interactionSource = null, indication = null, onClick = {}),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                stringResource(R.string.paused),
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_large)))
-            Button(onClick = onResume, modifier = buttonModifier) {
-                Text(stringResource(R.string.resume))
-            }
-            Spacer(buttonSpacing)
-            Button(onClick = onRestart, modifier = buttonModifier) {
-                Text(stringResource(R.string.restart))
-            }
-            Spacer(buttonSpacing)
-            OutlinedButton(onClick = onToggleSound, modifier = buttonModifier) {
-                Text(
-                    stringResource(if (soundOn) R.string.sound_on else R.string.sound_off),
-                    color = Color.White
-                )
-            }
-            Spacer(buttonSpacing)
-            OutlinedButton(onClick = onMainMenu, modifier = buttonModifier) {
-                Text(stringResource(R.string.main_menu), color = Color.White)
+        Column(
+            modifier = Modifier
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(dimensionResource(R.dimen.spacing_large)),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // the chicken stands on the card
+            ChickenPortrait(skin, Modifier.offset(y = dimensionResource(R.dimen.chicken_hidden)))
+            Surface(
+                modifier = Modifier.widthIn(max = dimensionResource(R.dimen.menu_card_width)),
+                shape = MaterialTheme.shapes.large,
+                border = outline()
+            ) {
+                Column(
+                    modifier = Modifier.padding(dimensionResource(R.dimen.spacing_large)),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(
+                        dimensionResource(R.dimen.spacing_medium)
+                    )
+                ) {
+                    val fullWidth = Modifier.fillMaxWidth()
+                    Text(
+                        text = stringResource(R.string.paused),
+                        style = MaterialTheme.typography.headlineMedium
+                    )
+                    GameButton(
+                        text = stringResource(R.string.resume),
+                        icon = R.drawable.ic_play,
+                        onClick = onResume,
+                        modifier = fullWidth,
+                        primary = true
+                    )
+                    GameButton(
+                        text = stringResource(R.string.restart),
+                        icon = R.drawable.ic_restart,
+                        onClick = onRestart,
+                        modifier = fullWidth
+                    )
+                    SoundButton(soundOn, onToggleSound, fullWidth)
+                    GameButton(
+                        text = stringResource(R.string.main_menu),
+                        icon = R.drawable.ic_home,
+                        onClick = onMainMenu,
+                        modifier = fullWidth
+                    )
+                }
             }
         }
     }
 }
 
+@Composable
+private fun outline() =
+    BorderStroke(dimensionResource(R.dimen.outline_width), MaterialTheme.colorScheme.outline)
+
 @Preview
 @Composable
 private fun PauseButtonPreview() {
-    CrossyChickenTheme(darkTheme = false, dynamicColor = false) {
+    CrossyChickenTheme {
         PauseButton(onClick = {})
     }
 }
@@ -102,9 +141,25 @@ private fun PauseButtonPreview() {
 @Preview
 @Composable
 private fun PauseMenuPreview() {
-    CrossyChickenTheme(darkTheme = false, dynamicColor = false) {
+    CrossyChickenTheme(darkTheme = false) {
         PauseMenu(
             soundOn = true,
+            skin = ChickenSkin.CLASSIC,
+            onToggleSound = {},
+            onResume = {},
+            onRestart = {},
+            onMainMenu = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PauseMenuDarkPreview() {
+    CrossyChickenTheme(darkTheme = true) {
+        PauseMenu(
+            soundOn = false,
+            skin = ChickenSkin.GOLDEN,
             onToggleSound = {},
             onResume = {},
             onRestart = {},

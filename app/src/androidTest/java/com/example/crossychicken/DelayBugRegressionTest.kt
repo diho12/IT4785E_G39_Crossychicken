@@ -6,6 +6,7 @@ import android.view.View.MeasureSpec
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -30,7 +31,7 @@ class DelayBugRegressionTest {
 
     @Test
     fun startScreen_buttonsAndPauseTransition_respondPromptly() {
-        composeRule.onNodeWithText("Crossy Chicken").assertIsDisplayed()
+        composeRule.onNodeWithText("Crossy2D").assertIsDisplayed()
 
         val initialSoundOn = composeRule
             .onAllNodesWithText("Sound: On")
@@ -44,9 +45,9 @@ class DelayBugRegressionTest {
         composeRule.onNodeWithText(toggledLabel).performClick()
 
         composeRule.onNodeWithText("Play").performClick()
-        composeRule.onNodeWithText("II").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Pause").assertIsDisplayed()
 
-        composeRule.onNodeWithText("II").performClick()
+        composeRule.onNodeWithContentDescription("Pause").performClick()
         composeRule.onNodeWithText("Paused").assertIsDisplayed()
         composeRule.onNodeWithText("Resume").assertIsDisplayed()
     }
