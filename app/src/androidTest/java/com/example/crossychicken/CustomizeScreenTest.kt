@@ -3,6 +3,7 @@ package com.example.crossychicken
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -26,21 +27,58 @@ class CustomizeScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    @Test
-    fun customizeScreen_GoldenChickenTapped_OnlyGoldenIsSelected() {
-        var selected by mutableStateOf(ChickenSkin.CLASSIC)
-        composeRule.setContent {
-            CrossyChickenTheme {
-                CustomizeScreen(selected = selected, onSelect = { selected = it }, onDone = {})
-            }
+    private var selected by mutableStateOf(ChickenSkin.CLASSIC)
+    private var owned by mutableStateOf(setOf(ChickenSkin.CLASSIC, ChickenSkin.COCOA))
+    private val bought = mutableListOf<ChickenSkin>()
+
+    private fun showScreen(coins: Int) = composeRule.setContent {
+        CrossyChickenTheme {
+            CustomizeScreen(
+                selected = selected,
+                owned = owned,
+                coins = coins,
+                onSelect = { selected = it },
+                onBuy = { bought += it },
+                onDone = {}
+            )
         }
+    }
+
+    private fun tapCard(name: String) {
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(name))
+        composeRule.onNodeWithText(name).performClick()
+    }
+
+    @Test
+    fun customizeScreen_OwnedChickenTapped_IsSelected() {
+        showScreen(coins = 0)
         composeRule.onNodeWithText("Classic").assertIsSelected()
 
-        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Golden"))
-        composeRule.onNodeWithText("Golden").performClick().assertIsSelected()
+        tapCard("Cocoa")
 
-        assertEquals(ChickenSkin.GOLDEN, selected)
-        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Classic"))
+        assertEquals(ChickenSkin.COCOA, selected)
+        composeRule.onNodeWithText("Cocoa").assertIsSelected()
         composeRule.onNodeWithText("Classic").assertIsNotSelected()
+    }
+
+    @Test
+    fun customizeScreen_AffordableChickenTapped_BoughtAfterConfirming() {
+        showScreen(coins = 400)
+
+        tapCard("Golden")
+        assertEquals(emptyList<ChickenSkin>(), bought)
+        composeRule.onNodeWithText("Unlock").performClick()
+
+        assertEquals(listOf(ChickenSkin.GOLDEN), bought)
+    }
+
+    @Test
+    fun customizeScreen_ExpensiveChickenTapped_ShowsMissingCoins() {
+        showScreen(coins = 399)
+
+        tapCard("Golden")
+
+        composeRule.onNodeWithText("You need 1 more coin.").assertIsDisplayed()
+        composeRule.onNodeWithText("Unlock").assertDoesNotExist()
     }
 }

@@ -33,7 +33,8 @@ class GameViewModelTest {
                 soundOn = false,
                 bestScore = SAVED_BEST,
                 coins = SAVED_COINS,
-                skin = ChickenSkin.COCOA
+                skin = ChickenSkin.COCOA,
+                ownedSkins = setOf(ChickenSkin.CLASSIC, ChickenSkin.COCOA)
             ),
             viewModel.uiState.value
         )
@@ -73,14 +74,40 @@ class GameViewModelTest {
     }
 
     @Test
-    fun gameViewModel_SkinSelected_StateAndSettingUpdated() {
+    fun gameViewModel_OwnedSkinSelected_StateAndSettingUpdated() {
         viewModel.customize()
         assertEquals(Screen.CUSTOMIZE, viewModel.uiState.value.screen)
 
+        viewModel.selectSkin(ChickenSkin.CLASSIC)
+
+        assertEquals(ChickenSkin.CLASSIC, viewModel.uiState.value.skin)
+        assertEquals(ChickenSkin.CLASSIC, chickenSkins.selected.value)
+    }
+
+    @Test
+    fun gameViewModel_LockedSkinSelected_NothingChanges() {
         viewModel.selectSkin(ChickenSkin.GOLDEN)
 
+        assertEquals(ChickenSkin.COCOA, viewModel.uiState.value.skin)
+        assertEquals(ChickenSkin.COCOA, chickenSkins.selected.value)
+    }
+
+    @Test
+    fun gameViewModel_SkinBought_OwnedAndSelected() {
+        viewModel.buySkin(ChickenSkin.GOLDEN)
+
         assertEquals(ChickenSkin.GOLDEN, viewModel.uiState.value.skin)
-        assertEquals(ChickenSkin.GOLDEN, chickenSkins.selected.value)
+        assertTrue(ChickenSkin.GOLDEN in viewModel.uiState.value.ownedSkins)
+    }
+
+    @Test
+    fun gameViewModel_NotEnoughCoins_SkinStaysLocked() {
+        chickenSkins.canAfford = false
+
+        viewModel.buySkin(ChickenSkin.GOLDEN)
+
+        assertEquals(ChickenSkin.COCOA, viewModel.uiState.value.skin)
+        assertFalse(ChickenSkin.GOLDEN in viewModel.uiState.value.ownedSkins)
     }
 
     @Test

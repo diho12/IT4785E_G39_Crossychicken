@@ -22,6 +22,16 @@
     <string name="skin_blossom">Blossom</string>
     <string name="skin_golden">Golden</string>
     <string name="done">Done</string>
+    <string name="owned">Owned</string>
+    <string name="locked">Locked</string>
+    <string name="unlock">Unlock</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="unlock_question">Unlock for %1$d coins?</string>
+    <plurals name="coins_missing">
+        <item quantity="one">You need %1$d more coin.</item>
+        <item quantity="other">You need %1$d more coins.</item>
+    </plurals>
 
     <!-- Drawn on the game canvas -->
     <string name="hud_score">"Score:%1$d Best:%2$d"</string>

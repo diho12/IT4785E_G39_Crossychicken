@@ -39,7 +39,8 @@ class MainActivity : ComponentActivity() {
                     onMainMenu = ::toMenu,
                     onToggleSound = viewModel::toggleSound,
                     onCustomize = viewModel::customize,
-                    onSelectSkin = viewModel::selectSkin
+                    onSelectSkin = viewModel::selectSkin,
+                    onBuySkin = viewModel::buySkin
                 ) {
                     AndroidView(
                         factory = { gameView },

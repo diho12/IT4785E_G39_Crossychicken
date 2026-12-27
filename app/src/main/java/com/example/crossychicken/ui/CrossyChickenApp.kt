@@ -18,6 +18,7 @@ fun CrossyChickenApp(
     onToggleSound: () -> Unit,
     onCustomize: () -> Unit,
     onSelectSkin: (ChickenSkin) -> Unit,
+    onBuySkin: (ChickenSkin) -> Unit,
     modifier: Modifier = Modifier,
     game: @Composable () -> Unit
 ) {
@@ -45,7 +46,10 @@ fun CrossyChickenApp(
 
             Screen.CUSTOMIZE -> CustomizeScreen(
                 selected = uiState.skin,
+                owned = uiState.ownedSkins,
+                coins = uiState.coins,
                 onSelect = onSelectSkin,
+                onBuy = onBuySkin,
                 onDone = onMainMenu
             )
 

@@ -43,13 +43,52 @@ class UserPreferencesStoreTest {
     }
 
     @Test
-    fun chickenSkinStore_SkinSelected_ChoiceSaved() = runTest {
-        val store = ChickenSkinStore(createDataStore())
-        assertEquals(ChickenSkin.CLASSIC, store.selected.first())
+    fun chickenSkinStore_EnoughCoins_SkinBoughtAndSelected() = runTest {
+        val dataStore = createDataStore()
+        val coins = CoinStore(dataStore)
+        val skins = ChickenSkinStore(dataStore)
+        coins.add(ChickenSkin.COCOA.price + 5)
 
-        store.select(ChickenSkin.GOLDEN)
+        assertTrue(skins.buy(ChickenSkin.COCOA))
 
-        assertEquals(ChickenSkin.GOLDEN, store.selected.first())
+        assertEquals(5, coins.total.first())
+        assertEquals(setOf(ChickenSkin.CLASSIC, ChickenSkin.COCOA), skins.owned.first())
+        assertEquals(ChickenSkin.COCOA, skins.selected.first())
+    }
+
+    @Test
+    fun chickenSkinStore_OneCoinShort_NothingBought() = runTest {
+        val dataStore = createDataStore()
+        val coins = CoinStore(dataStore)
+        val skins = ChickenSkinStore(dataStore)
+        coins.add(ChickenSkin.GOLDEN.price - 1)
+
+        assertFalse(skins.buy(ChickenSkin.GOLDEN))
+
+        assertEquals(ChickenSkin.GOLDEN.price - 1, coins.total.first())
+        assertEquals(setOf(ChickenSkin.CLASSIC), skins.owned.first())
+    }
+
+    @Test
+    fun chickenSkinStore_BoughtTwice_PaidOnce() = runTest {
+        val dataStore = createDataStore()
+        val coins = CoinStore(dataStore)
+        val skins = ChickenSkinStore(dataStore)
+        coins.add(ChickenSkin.COCOA.price * 2)
+
+        assertTrue(skins.buy(ChickenSkin.COCOA))
+        assertFalse(skins.buy(ChickenSkin.COCOA))
+
+        assertEquals(ChickenSkin.COCOA.price, coins.total.first())
+    }
+
+    @Test
+    fun chickenSkinStore_LockedSkinSaved_ClassicUsed() = runTest {
+        // chosen in a version where every chicken was free
+        val dataStore = createDataStore()
+        dataStore.edit { it[stringPreferencesKey("chicken_skin")] = ChickenSkin.GOLDEN.id }
+
+        assertEquals(ChickenSkin.CLASSIC, ChickenSkinStore(dataStore).selected.first())
     }
 
     @Test

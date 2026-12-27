@@ -10,5 +10,6 @@ data class GameUiState(
     val soundOn: Boolean = true,
     val bestScore: Int = 0,
     val coins: Int = 0,
-    val skin: ChickenSkin = ChickenSkin.CLASSIC
+    val skin: ChickenSkin = ChickenSkin.CLASSIC,
+    val ownedSkins: Set<ChickenSkin> = setOf(ChickenSkin.CLASSIC)
 )

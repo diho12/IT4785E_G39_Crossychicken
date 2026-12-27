@@ -43,12 +43,17 @@ class GameViewModel(
             coinRepository.total.collect { coins -> _uiState.update { it.copy(coins = coins) } }
         }
         viewModelScope.launch {
+            chickenSkinRepository.owned.collect { owned ->
+                _uiState.update { it.copy(ownedSkins = owned) }
+            }
+        }
+        viewModelScope.launch {
             // read once: from here on toggleSound() is the only thing that changes it
             val soundOn = soundSettingsRepository.enabled.first()
             _uiState.update { it.copy(soundOn = soundOn) }
         }
         viewModelScope.launch {
-            // read once as well: afterwards only selectSkin() changes it
+            // read once as well: afterwards only selectSkin() and buySkin() change it
             val skin = chickenSkinRepository.selected.first()
             _uiState.update { it.copy(skin = skin) }
         }
@@ -65,8 +70,16 @@ class GameViewModel(
     fun customize() = show(Screen.CUSTOMIZE)
 
     fun selectSkin(skin: ChickenSkin) {
+        if (skin !in _uiState.value.ownedSkins) return
         _uiState.update { it.copy(skin = skin) }
         viewModelScope.launch { chickenSkinRepository.select(skin) }
+    }
+
+    /** A chicken that was just bought is selected right away. */
+    fun buySkin(skin: ChickenSkin) {
+        viewModelScope.launch {
+            if (chickenSkinRepository.buy(skin)) _uiState.update { it.copy(skin = skin) }
+        }
     }
 
     fun toggleSound() {
