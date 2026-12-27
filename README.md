@@ -34,6 +34,15 @@
 
 ---
 
+
+## Credit
+
+- **Texture cỏ và bờ sông:** [Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack) của [Pixel-Boy](https://pixel-boy.itch.io/) và [AAA](https://www.instagram.com/challenger.aaa/) (CC0 1.0)
+- **Font:** [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) (SIL Open Font License 1.1)
+
+Chi tiết giấy phép nằm trong thư mục [`licenses/`](licenses/).
+
+---
 ## Quick Start
 
 1. Clone project:
