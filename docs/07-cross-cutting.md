@@ -57,7 +57,7 @@ _(dán template Conflict Review vào đây)_
 
 ## F13 – Dependency Injection (Hilt)
 
-- [ ] **Trạng thái:** chưa làm  |  **Conflict:** 🟡  |  **Phụ thuộc:** không
+- [+] **Trạng thái:** Improvable *(đã có `AppContainer` thủ công; Hilt là tuỳ chọn)*  |  **Conflict:** 🟡  |  **Phụ thuộc:** không
 
 ### Khi nào nên làm
 
@@ -91,12 +91,17 @@ Khi số lượng `Repository`, `ViewModel`, `Worker` tăng và việc tự kh�
 
 ### Tiêu chí nghiệm thu
 
-- [ ] Build sạch, app chạy như trước.
-- [ ] ViewModel/Repository test được bằng cách truyền fake qua constructor.
+- [x] Build sạch, app chạy như trước.
+- [x] ViewModel/Repository test được bằng cách truyền fake qua constructor.
 
 ### Quyết định
 
-_(dán template Conflict Review vào đây)_
+**Ngày xem xét:** 2026-12-27
+**Hiện trạng demo:** `GameView` tự khởi tạo `HighScoreStore` và `SoundManager`.
+**Xung đột phát hiện:** không có.
+**Hướng xử lý:** [ ] Giữ nguyên / [ ] Thêm adapter / [x] Refactor / [ ] Thay thế / [ ] Bỏ feature
+**Lý do:** app còn nhỏ nên `AppContainer` là đủ, đúng cách khoá học hướng dẫn.
+**Việc cần làm thêm:** cân nhắc Hilt khi có thêm Worker (F11) hoặc nhiều ViewModel.
 
 ---
 

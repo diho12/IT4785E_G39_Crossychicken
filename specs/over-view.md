@@ -19,9 +19,9 @@
 |---|---|---|---|
 | **Game Rendering & Loop** | Custom `SurfaceView` + Android `Canvas` | Done | `GameView` chạy vòng lặp ~60fps, vẽ trực tiếp lên `Canvas`. |
 | **UI (Menu, HUD, Dialog)** | **Jetpack Compose** *(hoặc XML đơn giản)* | Partial | `StartScreen`, nút Pause & `PauseMenu` dùng Compose; HUD điểm & `Game Over` hiện vẽ trên `Canvas` của `GameView`. |
-| **Lưu trữ dữ liệu** | `SharedPreferences` (hoặc DataStore) | Done | `HighScoreStore` và `SoundManager` lưu `high_score`, `sound_on` qua `SharedPreferences`. |
+| **Lưu trữ dữ liệu** | `SharedPreferences` (hoặc DataStore) | Done | `HighScoreStore` và `SoundSettingsStore` lưu `high_score`, `sound_on` qua `DataStore` (tự migrate từ `SharedPreferences`). |
 | **Âm thanh** | `SoundPool` | Done | `SoundManager` dùng `SoundPool` cho SFX (`hop.wav`, `hit.wav`, `splash.wav`). |
-| **Kiến trúc** | Single-Activity + State đơn giản | Done | `MainActivity` + `Screen` state tách khỏi `GameEngine`, `GameView` và `data/`. |
+| **Kiến trúc** | Single-Activity + State đơn giản | Done | `MainActivity` + `GameViewModel` (`StateFlow<GameUiState>`); `GameEngine`, `GameView`, `ui/` và `data/` tách riêng. |
 
 ---
 

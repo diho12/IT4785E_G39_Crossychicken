@@ -4,8 +4,8 @@
 
 ## F09 – Lưu trữ cục bộ (Room + DataStore), coin, skin đã mở
 
-- [~] **Trạng thái:** partial *(đã đáp ứng MVP với `SharedPreferences` lưu `high_score` và `sound_on`; thiếu Room/DataStore/coin/skin cho Phase 2)*  |  **Conflict:** 🟡  |  **Phụ thuộc:** không
-- **Cost nâng cấp:** **Thấp (~1–2 giờ)** nếu chỉ migrate `SharedPreferences` sang `DataStore` cho settings/coin; **Vừa (~3–5 giờ)** nếu thêm đủ Room (`GameRecord`, `UnlockedSkin`) + migration.
+- [~] **Trạng thái:** partial *(`high_score` và `sound_on` đã lưu bằng `DataStore`, có migrate dữ liệu cũ; thiếu Room/coin/skin cho Phase 2)*  |  **Conflict:** 🟡  |  **Phụ thuộc:** không
+- **Cost nâng cấp:** phần migrate `SharedPreferences` sang `DataStore` đã xong; **Vừa (~3–5 giờ)** nếu thêm đủ Room (`GameRecord`, `UnlockedSkin`) + migration.
 
 ### Mục tiêu
 
@@ -46,7 +46,7 @@ interface GameRecordDao {
 ### Công việc
 
 - [ ] `AppDatabase`, `GameRecordDao`, migration có version ngay từ đầu.
-- [ ] `SettingsRepository` (DataStore) trả về `Flow`.
+- [x] `SettingsRepository` (DataStore) trả về `Flow`. *(`SoundSettingsRepository`, `HighScoreRepository`)*
 - [ ] `PlayerRepository`: coin, skin đã mở, skin đang chọn; thao tác mua là **một giao dịch** (`@Transaction`).
 - [ ] Ghi `GameRecord` khi ván kết thúc (từ ViewModel, không từ UI).
 - [ ] Màn hình High Scores đọc từ `Flow`, tự cập nhật.
@@ -73,8 +73,13 @@ interface GameRecordDao {
 - [ ] Tắt hẳn app rồi mở lại: kỷ lục, coin, skin, cài đặt đều còn.
 - [ ] Mua skin lỗi giữa chừng không gây trừ coin mà không mở khoá.
 - [ ] Nâng version DB không làm mất dữ liệu (có test migration).
-- [ ] Dữ liệu từ bản demo cũ (nếu có) được giữ lại.
+- [x] Dữ liệu từ bản demo cũ (nếu có) được giữ lại.
 
 ### Quyết định
 
-_(dán template Conflict Review vào đây)_
+**Ngày xem xét:** 2026-12-27
+**Hiện trạng demo:** `HighScoreStore` và `SoundManager` tự đọc/ghi `SharedPreferences` (`crossy_chicken`).
+**Xung đột phát hiện:** không có; dữ liệu cũ được chuyển bằng `SharedPreferencesMigration`.
+**Hướng xử lý:** [ ] Giữ nguyên / [ ] Thêm adapter / [ ] Refactor / [x] Thay thế / [ ] Bỏ feature
+**Lý do:** theo bài DataStore của khoá học; `GameViewModel` ghi điểm, `GameView` không còn đụng tới lưu trữ.
+**Việc cần làm thêm:** Room (`GameRecord`, `UnlockedSkin`), chốt nơi lưu tổng coin trước khi làm F08 và F11.

@@ -4,7 +4,7 @@
 
 ## F05 – GameViewModel + UiState + Event từ engine (UDF)
 
-- [ ] **Trạng thái:** chưa làm  |  **Conflict:** 🔴  |  **Phụ thuộc:** F01
+- [~] **Trạng thái:** partial *(đã có `GameViewModel` + `StateFlow<GameUiState>` cho `screen`, `soundOn`, `bestScore`; điểm và Game Over chưa đi qua state)*  |  **Conflict:** 🔴  |  **Phụ thuộc:** F01
 
 ### Mục tiêu
 
@@ -36,11 +36,11 @@ Luồng: `GameEvent` (từ engine) → ViewModel map thành cập nhật `GameUi
 
 ### Công việc
 
-- [ ] `GameViewModel` giữ `StateFlow<GameUiState>` và nhận `GameUiEvent`.
-- [ ] Engine được ViewModel sở hữu (hoặc inject), thoát khi ViewModel bị huỷ.
-- [ ] Map `GameEvent` → state: `ScoreChanged`, `CoinCollected`, `ChickenDied` → `GameOver`.
+- [~] `GameViewModel` giữ `StateFlow<GameUiState>` và nhận `GameUiEvent`. *(đã có state; UI gọi thẳng hàm của ViewModel, chưa có `GameUiEvent`)*
+- [x] Engine được ViewModel sở hữu (hoặc inject), thoát khi ViewModel bị huỷ.
+- [~] Map `GameEvent` → state: `ScoreChanged`, `CoinCollected`, `ChickenDied` → `GameOver`. *(mới có `GameView.onGameOver` → `GameViewModel.saveScore`)*
 - [ ] Xử lý input: gesture (tap/swipe) → `GameUiEvent.Move`.
-- [ ] Unit test ViewModel bằng giả lập engine (fake) và `kotlinx-coroutines-test`.
+- [~] Unit test ViewModel bằng giả lập engine (fake) và `kotlinx-coroutines-test`. *(`GameViewModelTest`, dùng fake repository, chưa có fake engine)*
 
 ### Đối chiếu với app hiện có
 
@@ -60,13 +60,18 @@ Luồng: `GameEvent` (từ engine) → ViewModel map thành cập nhật `GameUi
 
 ### Tiêu chí nghiệm thu
 
-- [ ] Xoay màn hình không làm mất ván chơi (hoặc tự Pause đúng cách, tuỳ quyết định thiết kế).
+- [x] Xoay màn hình không làm mất ván chơi (hoặc tự Pause đúng cách, tuỳ quyết định thiết kế). *(app khoá dọc; khi Activity bị tạo lại, ví dụ đổi dark mode, ván chơi được giữ và mở ở Pause)*
 - [ ] UI không phụ thuộc trực tiếp vào lớp engine.
-- [ ] ViewModel test được không cần emulator.
+- [x] ViewModel test được không cần emulator.
 
 ### Quyết định
 
-_(dán template Conflict Review vào đây)_
+**Ngày xem xét:** 2026-12-27
+**Hiện trạng demo:** `Screen` và `soundOn` nằm trong `MainActivity`; engine do `GameView` tạo nên mất ván khi Activity bị tạo lại.
+**Xung đột phát hiện:** `MainActivity` và `GameView` thay đổi nhiều.
+**Hướng xử lý:** [ ] Giữ nguyên / [ ] Thêm adapter / [x] Refactor / [ ] Thay thế / [ ] Bỏ feature
+**Lý do:** theo kiến trúc ViewModel + UiState của khoá học, giữ nguyên giao diện và cách chơi; state từng frame vẫn ở `GameEngine`.
+**Việc cần làm thêm:** điểm và Game Over trong `GameUiState`, `GameUiEvent` (làm cùng `GameOverDialog` của F07).
 
 ---
 

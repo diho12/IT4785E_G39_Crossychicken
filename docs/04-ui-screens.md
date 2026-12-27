@@ -5,7 +5,7 @@
 ## F07 – Main Menu + Game Over popup
 
 - [+] **Trạng thái:** Improvable *(đã có đủ luồng `StartScreen`, `PauseMenu` Compose và `Game Over` trên `Canvas`; có thể nâng cấp thêm)*  |  **Conflict:** 🟢  |  **Phụ thuộc:** F05
-- **Cost nâng cấp:** **Thấp (~1–1.5 giờ)** để chuyển `Game Over` từ `Canvas` sang `GameOverDialog` Compose + tách `strings.xml` + `@Preview` *(thấp hơn mức ~3–4 giờ nếu làm kèm màn Shop/HighScores ngay)*.
+- **Cost nâng cấp:** **Thấp (~1–1.5 giờ)** để chuyển `Game Over` từ `Canvas` sang `GameOverDialog` Compose; `strings.xml` và `@Preview` đã xong *(thấp hơn mức ~3–4 giờ nếu làm kèm màn Shop/HighScores ngay)*.
 
 ### Mục tiêu
 
@@ -19,11 +19,11 @@ Màn hình tĩnh bao quanh game: vào game, xem kỷ lục, vào shop/cài đặ
 
 ### Công việc
 
-- [ ] `MainMenuScreen` stateless (nhận state + callback, dễ preview).
+- [x] `MainMenuScreen` stateless (nhận state + callback, dễ preview). *(`StartScreen`)*
 - [ ] `GameOverDialog` hiển thị dựa trên `GameUiState.phase == GameOver`.
-- [ ] `@Preview` cho từng màn hình với dữ liệu giả.
-- [ ] Nội dung chữ để trong `strings.xml` (sẵn sàng đa ngôn ngữ).
-- [ ] Nội dung hình (`contentDescription`) cho accessibility.
+- [x] `@Preview` cho từng màn hình với dữ liệu giả.
+- [x] Nội dung chữ để trong `strings.xml` (sẵn sàng đa ngôn ngữ).
+- [~] Nội dung hình (`contentDescription`) cho accessibility. *(đã có cho nút Pause; menu chưa có hình)*
 
 ### Đối chiếu với app hiện có
 

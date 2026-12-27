@@ -31,15 +31,15 @@ Chọn feature bằng cách tick vào cột đầu.
 | [+] | F02 | Sinh map vô hạn, camera, hazard (gỗ, tàu, đại bàng), độ khó | [01-core-gameplay](01-core-gameplay.md) | F01 | 🟡 | Thấp (~1–2h) / Cao (~4–8h) | (thiếu trong bản gốc) |
 | [+] | F03 | Game loop + Renderer (Canvas / SurfaceView) | [02-rendering](02-rendering.md) | F01 | 🔴 | Thấp (~1–2h) / Cao (~5–8h) | M8 |
 | [ ] | F04 | Isometric rendering | [02-rendering](02-rendering.md) | F03 | ⏸️ | Rất cao (hoãn) | M8 |
-| [ ] | F05 | GameViewModel + UiState + Event từ engine (UDF) | [03-state-and-navigation](03-state-and-navigation.md) | F01 | 🔴 | Vừa (~3–4h) | M2, M4 |
+| [~] | F05 | GameViewModel + UiState + Event từ engine (UDF) | [03-state-and-navigation](03-state-and-navigation.md) | F01 | 🔴 | Vừa (~3–4h) | M2, M4 |
 | [ ] | F06 | Navigation + Adaptive UI | [03-state-and-navigation](03-state-and-navigation.md) | F05 | 🟡 | Vừa (~2–3h) | M4 |
 | [+] | F07 | Main Menu + Game Over popup | [04-ui-screens](04-ui-screens.md) | F05 | 🟢 | Thấp (~1–1.5h) / Vừa (~3–4h) | M1 |
 | [ ] | F08 | Skin Shop + theme + animation | [04-ui-screens](04-ui-screens.md) | F09 | 🟡 | Cao (~6–10h) | M3 |
-| [~] | F09 | Lưu trữ cục bộ (Room + DataStore), coin, skin đã mở | [05-persistence](05-persistence.md) | – | 🟡 | Thấp (~1–2h) / Vừa (~3–5h) | M6 |
+| [~] | F09 | Lưu trữ cục bộ (Room + DataStore), coin, skin đã mở | [05-persistence](05-persistence.md) | – | 🟡 | DataStore đã xong / Vừa (~3–5h) | M6 |
 | [ ] | F10 | Leaderboard online | [06-online-and-background](06-online-and-background.md) | F09 | 🟢 | Cao (~6–8h) | M5 |
 | [ ] | F11 | Daily Reward + thông báo + backup | [06-online-and-background](06-online-and-background.md) | F09 | 🟢 | Vừa (~3–5h) | M7 |
 | [+] | F12 | Audio + xử lý lifecycle (pause/resume) | [07-cross-cutting](07-cross-cutting.md) | F03 | 🟡 | Thấp (~1–1.5h) / Vừa (~2–4h) | (thiếu trong bản gốc) |
-| [ ] | F13 | Dependency Injection (Hilt) | [07-cross-cutting](07-cross-cutting.md) | – | 🟡 | Vừa (~2–4h) | (thiếu trong bản gốc) |
+| [+] | F13 | Dependency Injection (đang dùng `AppContainer`; Hilt tuỳ chọn) | [07-cross-cutting](07-cross-cutting.md) | – | 🟡 | Vừa (~2–4h) | (thiếu trong bản gốc) |
 
 ## 3. Thứ tự đề xuất (theo rủi ro, không theo thứ tự khóa học)
 
