@@ -4,7 +4,7 @@
 
 ## F07 – Main Menu + Game Over popup
 
-- [+] **Trạng thái:** Improvable *(đã có đủ luồng `StartScreen`, `PauseMenu` Compose và `Game Over` trên `Canvas`; có thể nâng cấp thêm)*  |  **Conflict:** 🟢  |  **Phụ thuộc:** F05
+- [+] **Trạng thái:** Improvable *(đã có đủ luồng `StartScreen`, `CustomizeScreen`, `PauseMenu` Compose và `Game Over` trên `Canvas`; có thể nâng cấp thêm)*  |  **Conflict:** 🟢  |  **Phụ thuộc:** F05
 - **Cost nâng cấp:** **Thấp (~1–1.5 giờ)** để chuyển `Game Over` từ `Canvas` sang `GameOverDialog` Compose; `strings.xml` và `@Preview` đã xong *(thấp hơn mức ~3–4 giờ nếu làm kèm màn Shop/HighScores ngay)*.
 
 ### Mục tiêu
@@ -23,7 +23,7 @@ Màn hình tĩnh bao quanh game: vào game, xem kỷ lục, vào shop/cài đặ
 - [ ] `GameOverDialog` hiển thị dựa trên `GameUiState.phase == GameOver`.
 - [x] `@Preview` cho từng màn hình với dữ liệu giả.
 - [x] Nội dung chữ để trong `strings.xml` (sẵn sàng đa ngôn ngữ).
-- [~] Nội dung hình (`contentDescription`) cho accessibility. *(đã có cho nút Pause; menu chưa có hình)*
+- [~] Nội dung hình (`contentDescription`) cho accessibility. *(đã có cho nút Pause, xu và khoá; hình trang trí để `null`)*
 
 ### Đối chiếu với app hiện có
 
@@ -42,13 +42,18 @@ Rủi ro thấp. Nếu đã có màn hình tương tự, chỉ cần refactor th
 
 ### Quyết định
 
-_(dán template Conflict Review vào đây)_
+**Ngày xem xét:** 2026-12-27
+**Hiện trạng demo:** menu, chọn gà và Pause dùng Compose với theme pixel riêng; `Game Over` vẽ trên `Canvas` sau khi hoạt ảnh chết kết thúc.
+**Xung đột phát hiện:** không có.
+**Hướng xử lý:** [ ] Giữ nguyên / [ ] Thêm adapter / [x] Refactor / [ ] Thay thế / [ ] Bỏ feature
+**Lý do:** giữ luồng màn hình cũ, làm lại giao diện theo theme chung.
+**Việc cần làm thêm:** chuyển `Game Over` sang `GameOverDialog` Compose (có thể dùng bài animation của khoá học).
 
 ---
 
 ## F08 – Skin Shop + Theme + Animation
 
-- [ ] **Trạng thái:** chưa làm  |  **Conflict:** 🟡  |  **Phụ thuộc:** F09 (coin và skin đã mở)
+- [+] **Trạng thái:** Improvable *(5 chú gà mở khoá bằng xu, theme pixel, hoạt ảnh menu và hoạt ảnh chết đã xong)*  |  **Conflict:** 🟡  |  **Phụ thuộc:** F09 (coin và skin đã mở)
 
 ### Mục tiêu
 
@@ -64,19 +69,19 @@ Người chơi dùng coin để mở khoá và chọn skin; giao diện thống 
 
 ### Công việc
 
-- [ ] Model `Skin` + nguồn dữ liệu skin (file JSON/Kotlin list).
-- [ ] `SkinShopViewModel` + `SkinShopUiState`.
-- [ ] `SkinRepository`: mua, chọn, đọc danh sách đã mở (dựa trên F09).
-- [ ] Renderer dùng đúng sprite theo `selectedSkinId`.
-- [ ] Theme retro dùng chung cho mọi màn hình.
+- [x] Model `Skin` + nguồn dữ liệu skin (file JSON/Kotlin list). *([`ChickenSkin`](../app/src/main/java/com/example/crossychicken/game/model/ChickenSkin.kt): Classic 0, Cocoa 50, Midnight 75, Blossom 100, Golden 400 xu)*
+- [x] `SkinShopViewModel` + `SkinShopUiState`. *(dùng chung `GameViewModel` + `GameUiState`)*
+- [x] `SkinRepository`: mua, chọn, đọc danh sách đã mở (dựa trên F09). *(`ChickenSkinRepository`)*
+- [x] Renderer dùng đúng sprite theo `selectedSkinId`.
+- [x] Theme retro dùng chung cho mọi màn hình.
 - [ ] (Tuỳ chọn) tải ảnh skin từ mạng bằng Coil, xem F10.
 
 ### Đối chiếu với app hiện có
 
-- [ ] Demo đã có cơ chế skin/đổi nhân vật chưa? Sprite đang được chọn thế nào?
-- [ ] Đã có `MaterialTheme` riêng chưa? Đổi theme có làm vỡ màu các màn hình đang có không?
-- [ ] Coin hiện đang được giữ ở đâu (biến trong memory, SharedPreferences)? Nếu chưa lưu bền thì mua skin sẽ mất khi tắt app, nên F09 phải đi trước.
-- [ ] Renderer (F03) có hỗ trợ đổi sprite gà theo skin không?
+- [x] Demo đã có cơ chế skin/đổi nhân vật chưa? Sprite đang được chọn thế nào? *(chọn theo `GameUiState.skin`)*
+- [x] Đã có `MaterialTheme` riêng chưa? Đổi theme có làm vỡ màu các màn hình đang có không? *(`CrossyChickenTheme`, có bản sáng và tối)*
+- [x] Coin hiện đang được giữ ở đâu (biến trong memory, SharedPreferences)? Nếu chưa lưu bền thì mua skin sẽ mất khi tắt app, nên F09 phải đi trước. *(DataStore, qua `CoinRepository`)*
+- [x] Renderer (F03) có hỗ trợ đổi sprite gà theo skin không? *(có)*
 
 ### Hướng xử lý khi conflict
 
@@ -85,10 +90,15 @@ Người chơi dùng coin để mở khoá và chọn skin; giao diện thống 
 
 ### Tiêu chí nghiệm thu
 
-- [ ] Không thể mua skin khi thiếu coin; không thể mua trùng.
-- [ ] Mở khoá và coin còn nguyên sau khi tắt app.
-- [ ] Skin được chọn xuất hiện đúng trong ván chơi.
+- [x] Không thể mua skin khi thiếu coin; không thể mua trùng.
+- [x] Mở khoá và coin còn nguyên sau khi tắt app.
+- [x] Skin được chọn xuất hiện đúng trong ván chơi.
 
 ### Quyết định
 
-_(dán template Conflict Review vào đây)_
+**Ngày xem xét:** 2026-12-27
+**Hiện trạng demo:** gà là một ô vuông trắng, chưa có xu hay skin.
+**Xung đột phát hiện:** không có; người đã chọn gà khi còn miễn phí quay về Classic cho tới khi mua.
+**Hướng xử lý:** [ ] Giữ nguyên / [ ] Thêm adapter / [ ] Refactor / [x] Thay thế / [ ] Bỏ feature
+**Lý do:** trừ xu, mở khoá và chọn gà nằm trong một lần ghi DataStore, nên không mất xu oan.
+**Việc cần làm thêm:** xem lại giá sau khi chơi thử; hoạt ảnh khi mở khoá.

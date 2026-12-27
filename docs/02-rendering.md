@@ -4,8 +4,8 @@
 
 ## F03 – Game loop + Renderer
 
-- [+] **Trạng thái:** Improvable *(đã có `GameView` dùng `SurfaceView` + `Canvas` ~60fps, cache màu và fix lag/lifecycle; có thể nâng cấp thêm)*  |  **Conflict:** 🔴  |  **Phụ thuộc:** F01
-- **Cost nâng cấp:** **Thấp (~1–2 giờ)** nếu giữ `SurfaceView` hiện có và chỉ thêm fixed timestep accumulator hoặc FPS debug overlay *(rẻ hơn nhiều so với ~5–8 giờ nếu viết lại Compose `Canvas` hoặc làm bộ sprite atlas + animation)*.
+- [+] **Trạng thái:** Improvable *(đã có `GameView` dùng `SurfaceView` + `Canvas` ~60fps, `GameRenderer` vẽ theo lớp bằng sprite pixel 8-bit; có thể nâng cấp thêm)*  |  **Conflict:** 🔴  |  **Phụ thuộc:** F01
+- **Cost nâng cấp:** **Thấp (~1–2 giờ)** nếu giữ `SurfaceView` hiện có và chỉ thêm fixed timestep accumulator hoặc FPS debug overlay *(rẻ hơn nhiều so với ~5–8 giờ nếu viết lại Compose `Canvas` hoặc làm sprite atlas)*.
 
 ### Mục tiêu
 
@@ -43,20 +43,20 @@ fun onFrame(deltaSec: Float) {
 
 ### Công việc
 
-- [ ] Khung `GameView` Composable chứa vùng vẽ + HUD overlay.
+- [~] Khung `GameView` Composable chứa vùng vẽ + HUD overlay. *(nút Pause là Compose; điểm và xu vẽ trên `Canvas`)*
 - [ ] Game loop với fixed timestep, hỗ trợ màn hình 60/90/120 Hz.
-- [ ] Renderer: nền, làn, xe, gỗ, gà, coin, camera offset.
-- [ ] Sprite atlas, tránh decode bitmap trong vòng vẽ.
+- [x] Renderer: nền, làn, xe, gỗ, gà, coin, camera offset. *([`GameRenderer`](../app/src/main/java/com/example/crossychicken/game/GameRenderer.kt))*
+- [~] Sprite atlas, tránh decode bitmap trong vòng vẽ. *([`GameSprites`](../app/src/main/java/com/example/crossychicken/game/GameSprites.kt) nạp và phóng to PNG một lần cho mỗi kích thước ô; chưa gộp atlas)*
 - [ ] Đo FPS và frame time (overlay debug bật/tắt được).
-- [ ] Không tạo object mới trong `draw()` (tái sử dụng `Paint`, `Rect`, `Matrix`).
+- [~] Không tạo object mới trong `draw()` (tái sử dụng `Paint`, `Rect`, `Matrix`).
 
 ### Đối chiếu với app hiện có
 
-- [ ] Demo đang vẽ bằng gì: Composable thường, `Canvas`, `SurfaceView`, hay View?
-- [ ] Vị trí các đối tượng có được cập nhật qua `mutableStateOf`/`StateFlow` mỗi frame không? (nguyên nhân phổ biến gây giật)
+- [x] Demo đang vẽ bằng gì: Composable thường, `Canvas`, `SurfaceView`, hay View? *(`SurfaceView` + `Canvas`, nhúng bằng `AndroidView`)*
+- [x] Vị trí các đối tượng có được cập nhật qua `mutableStateOf`/`StateFlow` mỗi frame không? (nguyên nhân phổ biến gây giật) *(không, là biến thường trong `GameEngine`)*
 - [ ] FPS thực tế của demo trên một máy yếu là bao nhiêu? (đo trước khi quyết định đổi)
 - [ ] Demo xử lý nhiều kích thước màn hình ra sao (letterbox, scale, hay cố định)?
-- [ ] Asset hiện tại ở dạng nào (vector, PNG riêng lẻ, atlas)? Có cần gộp atlas không?
+- [x] Asset hiện tại ở dạng nào (vector, PNG riêng lẻ, atlas)? Có cần gộp atlas không? *(PNG riêng lẻ trong `drawable-nodpi`, lưới 16 pixel mỗi ô; chưa cần atlas)*
 
 ### Hướng xử lý khi conflict
 
@@ -75,7 +75,12 @@ fun onFrame(deltaSec: Float) {
 
 ### Quyết định
 
-_(dán template Conflict Review vào đây)_
+**Ngày xem xét:** 2026-12-27
+**Hiện trạng demo:** `GameView` (`SurfaceView`) có luồng vẽ riêng; `GameRenderer` vẽ thế giới, `GameSprites` giữ sprite.
+**Xung đột phát hiện:** docs khuyến nghị thử Compose `Canvas` trước, demo đã dùng `SurfaceView`.
+**Hướng xử lý:** [x] Giữ nguyên / [ ] Thêm adapter / [ ] Refactor / [ ] Thay thế / [ ] Bỏ feature
+**Lý do:** game vẽ lại khoảng 60 lần/giây; `SurfaceView` có luồng riêng nên không chặn menu, và được nhúng vào Compose bằng `AndroidView` như Unit 8 của khoá học.
+**Việc cần làm thêm:** đo FPS trên máy thật, fixed timestep nếu tốc độ khác nhau giữa các máy.
 
 ---
 

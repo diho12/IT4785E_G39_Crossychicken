@@ -4,7 +4,7 @@
 
 ## F05 – GameViewModel + UiState + Event từ engine (UDF)
 
-- [~] **Trạng thái:** partial *(đã có `GameViewModel` + `StateFlow<GameUiState>` cho `screen`, `soundOn`, `bestScore`; điểm và Game Over chưa đi qua state)*  |  **Conflict:** 🔴  |  **Phụ thuộc:** F01
+- [~] **Trạng thái:** partial *(đã có `GameViewModel` + `StateFlow<GameUiState>` cho `screen`, `soundOn`, `bestScore`, `coins`, `skin`, `ownedSkins`; điểm và Game Over chưa đi qua state)*  |  **Conflict:** 🔴  |  **Phụ thuộc:** F01
 
 ### Mục tiêu
 
@@ -38,7 +38,7 @@ Luồng: `GameEvent` (từ engine) → ViewModel map thành cập nhật `GameUi
 
 - [~] `GameViewModel` giữ `StateFlow<GameUiState>` và nhận `GameUiEvent`. *(đã có state; UI gọi thẳng hàm của ViewModel, chưa có `GameUiEvent`)*
 - [x] Engine được ViewModel sở hữu (hoặc inject), thoát khi ViewModel bị huỷ.
-- [~] Map `GameEvent` → state: `ScoreChanged`, `CoinCollected`, `ChickenDied` → `GameOver`. *(mới có `GameView.onGameOver` → `GameViewModel.saveScore`)*
+- [~] Map `GameEvent` → state: `ScoreChanged`, `CoinCollected`, `ChickenDied` → `GameOver`. *(có `onGameOver` → `saveScore` và `onCoinCollected` → `collectCoin`)*
 - [ ] Xử lý input: gesture (tap/swipe) → `GameUiEvent.Move`.
 - [~] Unit test ViewModel bằng giả lập engine (fake) và `kotlinx-coroutines-test`. *(`GameViewModelTest`, dùng fake repository, chưa có fake engine)*
 

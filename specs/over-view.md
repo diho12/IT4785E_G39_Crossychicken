@@ -8,7 +8,7 @@
 
 - [x] **Ngôn ngữ:** Kotlin
 - [x] **`minSdk`:** 24 (Android 7.0) — phủ hầu hết thiết bị thực tế, tương thích tốt với các thư viện Kotlin/Jetpack hiện đại.
-- [ ] **[Partial]** **`targetSdk` / `compileSdk`:** 35 *(thực tế trong `app/build.gradle.kts` đang cấu hình API `37`)*
+- [x] **`targetSdk` / `compileSdk`:** 37
 - [x] **Màn hình:** Dọc (Portrait)
 
 ---
@@ -18,9 +18,9 @@
 | Thành phần | Công nghệ đề xuất | Trạng thái | Ghi chú thực tế |
 |---|---|---|---|
 | **Game Rendering & Loop** | Custom `SurfaceView` + Android `Canvas` | Done | `GameView` chạy vòng lặp ~60fps, vẽ trực tiếp lên `Canvas`. |
-| **UI (Menu, HUD, Dialog)** | **Jetpack Compose** *(hoặc XML đơn giản)* | Partial | `StartScreen`, nút Pause & `PauseMenu` dùng Compose; HUD điểm & `Game Over` hiện vẽ trên `Canvas` của `GameView`. |
-| **Lưu trữ dữ liệu** | `SharedPreferences` (hoặc DataStore) | Done | `HighScoreStore` và `SoundSettingsStore` lưu `high_score`, `sound_on` qua `DataStore` (tự migrate từ `SharedPreferences`). |
-| **Âm thanh** | `SoundPool` | Done | `SoundManager` dùng `SoundPool` cho SFX (`hop.wav`, `hit.wav`, `splash.wav`). |
+| **UI (Menu, HUD, Dialog)** | **Jetpack Compose** *(hoặc XML đơn giản)* | Partial | `StartScreen`, `CustomizeScreen`, nút Pause & `PauseMenu` dùng Compose; HUD điểm & `Game Over` hiện vẽ trên `Canvas` của `GameView`. |
+| **Lưu trữ dữ liệu** | `SharedPreferences` (hoặc DataStore) | Done | Điểm cao, âm thanh, xu và gà đã mở lưu qua `DataStore` (tự migrate từ `SharedPreferences`). |
+| **Âm thanh** | `SoundPool` | Done | `SoundManager` dùng `SoundPool` cho SFX (`hop.wav`, `hit.wav`, `splash.wav`, `coin.wav`). |
 | **Kiến trúc** | Single-Activity + State đơn giản | Done | `MainActivity` + `GameViewModel` (`StateFlow<GameUiState>`); `GameEngine`, `GameView`, `ui/` và `data/` tách riêng. |
 
 ---
@@ -36,7 +36,7 @@
 - [x] UI tối giản: Màn hình **Start**, **HUD** (điểm hiện tại), màn hình **Game Over** (chơi lại) *(có thêm màn hình Pause)*.
 
 ### Phase 2 (Mở rộng & Hoàn thiện)
-- [ ] **[Partial]** Âm thanh (SFX nhảy, va chạm, nhạc nền) + nút bật/tắt âm thanh *(đã có SFX `hop`/`hit`/`splash` và nút Sound On/Off; chưa có nhạc nền)*.
-- [ ] Thu thập xu (Coins) và hệ thống chọn/mở khóa skin nhân vật.
+- [ ] **[Partial]** Âm thanh (SFX nhảy, va chạm, nhạc nền) + nút bật/tắt âm thanh *(đã có SFX `hop`/`hit`/`splash`/`coin` và nút Sound On/Off; chưa có nhạc nền)*.
+- [x] Thu thập xu (Coins) và hệ thống chọn/mở khóa skin nhân vật *(5 chú gà)*.
 - [ ] Thêm loại địa hình & chướng ngại vật mới (đường ray tàu hỏa, hiệu ứng thời tiết/ngày-đêm).
-- [ ] **[Partial]** Cải thiện animation (hiệu ứng nhảy, va chạm) và tối ưu độ khó theo điểm số *(camera tự cuộn có tăng tốc theo `bestRow`; chưa có animation sprite/nhảy/va chạm và chưa scale tốc độ xe/mật độ vật cản theo điểm)*.
+- [ ] **[Partial]** Cải thiện animation (hiệu ứng nhảy, va chạm) và tối ưu độ khó theo điểm số *(camera tự cuộn có tăng tốc theo `bestRow`; đã có animation khi chết và xu quay; chưa có animation nhảy, chưa scale tốc độ xe/mật độ vật cản theo điểm)*.
