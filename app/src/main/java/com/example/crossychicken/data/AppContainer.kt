@@ -9,8 +9,10 @@ interface AppContainer {
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
-    override val highScoreRepository: HighScoreRepository by lazy { HighScoreStore(context) }
+    private val dataStore = context.userPreferencesDataStore
+
+    override val highScoreRepository: HighScoreRepository by lazy { HighScoreStore(dataStore) }
     override val soundSettingsRepository: SoundSettingsRepository by lazy {
-        SoundSettingsStore(context)
+        SoundSettingsStore(dataStore)
     }
 }

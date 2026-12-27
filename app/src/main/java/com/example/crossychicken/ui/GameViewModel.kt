@@ -3,6 +3,7 @@ package com.example.crossychicken.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.crossychicken.CrossyChickenApplication
@@ -12,7 +13,9 @@ import com.example.crossychicken.game.GameEngine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class GameViewModel(
     private val highScoreRepository: HighScoreRepository,
@@ -22,13 +25,21 @@ class GameViewModel(
     /** Held here so a run survives the activity being recreated. */
     val engine = GameEngine()
 
-    private val _uiState = MutableStateFlow(
-        GameUiState(
-            soundOn = soundSettingsRepository.enabled,
-            bestScore = highScoreRepository.best
-        )
-    )
+    private val _uiState = MutableStateFlow(GameUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            highScoreRepository.best.collect { best ->
+                _uiState.update { it.copy(bestScore = best) }
+            }
+        }
+        viewModelScope.launch {
+            // read once: from here on toggleSound() is the only thing that changes it
+            val soundOn = soundSettingsRepository.enabled.first()
+            _uiState.update { it.copy(soundOn = soundOn) }
+        }
+    }
 
     fun play() = show(Screen.PLAYING)
 
@@ -36,14 +47,17 @@ class GameViewModel(
 
     fun resume() = show(Screen.PLAYING)
 
-    fun goToMenu() {
-        _uiState.update { it.copy(screen = Screen.START, bestScore = highScoreRepository.best) }
-    }
+    fun goToMenu() = show(Screen.START)
 
     fun toggleSound() {
-        val soundOn = !soundSettingsRepository.enabled
-        soundSettingsRepository.enabled = soundOn
+        val soundOn = !_uiState.value.soundOn
         _uiState.update { it.copy(soundOn = soundOn) }
+        viewModelScope.launch { soundSettingsRepository.setEnabled(soundOn) }
+    }
+
+    /** Called from the game thread when a run ends. */
+    fun saveScore(score: Int) {
+        viewModelScope.launch { highScoreRepository.submit(score) }
     }
 
     private fun show(screen: Screen) {

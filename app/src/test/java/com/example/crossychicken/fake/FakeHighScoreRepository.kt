@@ -1,11 +1,12 @@
 package com.example.crossychicken.fake
 
 import com.example.crossychicken.data.HighScoreRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 
-class FakeHighScoreRepository(override var best: Int = 0) : HighScoreRepository {
-    override fun submit(score: Int): Boolean {
-        if (score <= best) return false
-        best = score
-        return true
+class FakeHighScoreRepository(best: Int = 0) : HighScoreRepository {
+    override val best = MutableStateFlow(best)
+
+    override suspend fun submit(score: Int) {
+        if (score > best.value) best.value = score
     }
 }

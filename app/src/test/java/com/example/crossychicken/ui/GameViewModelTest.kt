@@ -2,20 +2,28 @@ package com.example.crossychicken.ui
 
 import com.example.crossychicken.fake.FakeHighScoreRepository
 import com.example.crossychicken.fake.FakeSoundSettingsRepository
+import com.example.crossychicken.rules.TestDispatcherRule
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class GameViewModelTest {
+    @get:Rule
+    val testDispatcher = TestDispatcherRule()
+
     private val highScores = FakeHighScoreRepository(best = SAVED_BEST)
     private val soundSettings = FakeSoundSettingsRepository(enabled = true)
-    private val viewModel = GameViewModel(highScores, soundSettings)
+    private val viewModel by lazy { GameViewModel(highScores, soundSettings) }
 
     @Test
-    fun gameViewModel_Initialization_StartScreenWithSavedValues() {
+    fun gameViewModel_Initialization_StartScreenWithSavedValues() = runTest {
+        soundSettings.setEnabled(false)
+
         assertEquals(
-            GameUiState(screen = Screen.START, soundOn = true, bestScore = SAVED_BEST),
+            GameUiState(screen = Screen.START, soundOn = false, bestScore = SAVED_BEST),
             viewModel.uiState.value
         )
     }
@@ -33,10 +41,9 @@ class GameViewModelTest {
     }
 
     @Test
-    fun gameViewModel_BackToMenuAfterNewRecord_BestScoreRefreshed() {
+    fun gameViewModel_NewRecordSaved_BestScoreUpdated() {
         viewModel.play()
-        highScores.submit(SAVED_BEST + 1)
-
+        viewModel.saveScore(SAVED_BEST + 1)
         viewModel.goToMenu()
 
         assertEquals(Screen.START, viewModel.uiState.value.screen)
@@ -47,11 +54,11 @@ class GameViewModelTest {
     fun gameViewModel_SoundToggledTwice_StateAndSettingStayInSync() {
         viewModel.toggleSound()
         assertFalse(viewModel.uiState.value.soundOn)
-        assertFalse(soundSettings.enabled)
+        assertFalse(soundSettings.enabled.value)
 
         viewModel.toggleSound()
         assertTrue(viewModel.uiState.value.soundOn)
-        assertTrue(soundSettings.enabled)
+        assertTrue(soundSettings.enabled.value)
     }
 
     private companion object {
