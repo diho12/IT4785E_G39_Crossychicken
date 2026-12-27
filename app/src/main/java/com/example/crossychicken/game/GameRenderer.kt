@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.os.SystemClock
 import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.game.model.Lane
 import com.example.crossychicken.game.model.LaneType
@@ -107,8 +108,12 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
         val top = rowTop(lane.row)
         val middle = top + (cell * (1f - SPRITE_HEIGHT) / 2f).roundToInt()
         when (lane.type) {
-            LaneType.GRASS -> for (column in lane.obstacles) {
-                drawSprite(canvas, sprites.tree(lane.row, column), column.toFloat(), top)
+            LaneType.GRASS -> {
+                for (column in lane.obstacles) {
+                    drawSprite(canvas, sprites.tree(lane.row, column), column.toFloat(), top)
+                }
+                val coin = sprites.coin(SystemClock.uptimeMillis())
+                for (column in lane.coins) drawSprite(canvas, coin, column.toFloat(), top)
             }
 
             LaneType.ROAD -> for (car in lane.cars) {

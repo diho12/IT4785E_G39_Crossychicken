@@ -1,24 +1,20 @@
 package com.example.crossychicken.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,9 +37,9 @@ import com.example.crossychicken.ui.components.ChickenPortrait
 import com.example.crossychicken.ui.components.GameButton
 import com.example.crossychicken.ui.components.LaneStrip
 import com.example.crossychicken.ui.components.Mover
+import com.example.crossychicken.ui.components.ScoreBadge
 import com.example.crossychicken.ui.components.SoundButton
 import com.example.crossychicken.ui.components.grassTiles
-import com.example.crossychicken.ui.components.pixelPainterResource
 import com.example.crossychicken.ui.theme.Cream
 import com.example.crossychicken.ui.theme.CrossyChickenTheme
 import com.example.crossychicken.ui.theme.Ink
@@ -60,6 +56,7 @@ private fun mover(type: VehicleType) = Mover(type.drawableRes, type.length)
 @Composable
 fun StartScreen(
     best: Int,
+    coins: Int,
     soundOn: Boolean,
     skin: ChickenSkin,
     onToggleSound: () -> Unit,
@@ -80,7 +77,25 @@ fun StartScreen(
         ) {
             GameTitle(Modifier.weight(1f, fill = false))
             Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)))
-            BestScore(best)
+            // side by side, or below each other when the system font is very large
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(
+                    dimensionResource(R.dimen.spacing_small),
+                    Alignment.CenterHorizontally
+                ),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
+            ) {
+                ScoreBadge(
+                    text = stringResource(R.string.best_score, best),
+                    picture = R.drawable.ic_trophy,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                ScoreBadge(
+                    text = coins.toString(),
+                    picture = R.drawable.coin_1,
+                    contentDescription = stringResource(R.string.coins)
+                )
+            }
         }
 
         LaneStrip(R.drawable.road_1, firstRoad, secondsPerLoop = 9, edgeLines = true)
@@ -149,44 +164,13 @@ private fun GameTitle(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-private fun BestScore(best: Int, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        border = BorderStroke(
-            dimensionResource(R.dimen.outline_width),
-            MaterialTheme.colorScheme.outline
-        )
-    ) {
-        Row(
-            modifier = Modifier.padding(
-                horizontal = dimensionResource(R.dimen.spacing_large),
-                vertical = dimensionResource(R.dimen.spacing_small)
-            ),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = pixelPainterResource(R.drawable.ic_trophy),
-                contentDescription = null,
-                modifier = Modifier.size(dimensionResource(R.dimen.button_icon_size)),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(Modifier.width(dimensionResource(R.dimen.spacing_small)))
-            Text(
-                text = stringResource(R.string.best_score, best),
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-    }
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun StartScreenPreview() {
     CrossyChickenTheme(darkTheme = false) {
         StartScreen(
             best = 42,
+            coins = 17,
             soundOn = true,
             skin = ChickenSkin.CLASSIC,
             onToggleSound = {},
@@ -202,6 +186,7 @@ private fun StartScreenDarkPreview() {
     CrossyChickenTheme(darkTheme = true) {
         StartScreen(
             best = 42,
+            coins = 17,
             soundOn = false,
             skin = ChickenSkin.GOLDEN,
             onToggleSound = {},

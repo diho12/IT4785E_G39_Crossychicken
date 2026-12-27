@@ -15,7 +15,7 @@ import kotlin.random.Random
 
 enum class Direction { UP, DOWN, LEFT, RIGHT }
 
-enum class GameEvent { HOP, HIT, SPLASH }
+enum class GameEvent { HOP, HIT, SPLASH, COIN }
 
 /** Pass a seeded [random] to get the same map every time, for example in tests. */
 class GameEngine(private val random: Random = Random.Default) {
@@ -81,7 +81,7 @@ class GameEngine(private val random: Random = Random.Default) {
     private val hazardMax = 3
 
     private fun nextType(row: Int): LaneType {
-        if (row <= 2) return LaneType.GRASS // safe start area
+        if (row <= LAST_START_ROW) return LaneType.GRASS // safe start area
 
         if (runLeft <= 0) {
             runType = if (runType == LaneType.GRASS) {
@@ -131,13 +131,33 @@ class GameEngine(private val random: Random = Random.Default) {
 
             LaneType.GRASS -> {
                 var obstacles = emptySet<Int>()
-                if (row > 2 && !prevRowHadObstacles && random.nextFloat() < 0.6f) {
+                if (row > LAST_START_ROW && !prevRowHadObstacles && random.nextFloat() < 0.6f) {
                     val count = random.nextInt(1, 5) // 1..4 trees
                     obstacles = (0 until cols).shuffled(random).take(count).toSet()
                 }
                 prevRowHadObstacles = obstacles.isNotEmpty()
                 Lane(row, type, obstacles = obstacles)
             }
+        }
+    }
+
+    /**
+     * Spreads coins over the empty blocks of the grass section that ends at [lastRow].
+     * Sections are at most as long as the rows generated ahead of the screen, so the
+     * coins are always in place before the player can see the grass.
+     */
+    private fun placeCoins(lastRow: Int) {
+        val section = generateSequence(lastRow) { it - 1 }
+            .map { lanes[it] }
+            .takeWhile { it?.type == LaneType.GRASS }
+            .filterNotNull()
+            .toList()
+        val emptyBlocks = section.flatMap { lane ->
+            (0 until cols).filter { it !in lane.obstacles }.map { column -> lane to column }
+        }
+        val amount = 1 + section.last().row / POINTS_PER_EXTRA_COIN
+        emptyBlocks.shuffled(random).take(amount).forEach { (lane, column) ->
+            lane.coins += column
         }
     }
 
@@ -158,6 +178,8 @@ class GameEngine(private val random: Random = Random.Default) {
         while (generatedUpTo < untilRow) {
             generatedUpTo++
             _lanes[generatedUpTo] = createLane(generatedUpTo)
+            val sectionEnds = runType == LaneType.GRASS && runLeft == 0
+            if (generatedUpTo > LAST_START_ROW && sectionEnds) placeCoins(generatedUpTo)
         }
     }
 
@@ -194,9 +216,18 @@ class GameEngine(private val random: Random = Random.Default) {
         if (lanes[playerRow]?.type != LaneType.RIVER) {
             playerX = playerX.roundToInt().coerceIn(0, cols - 1).toFloat()
         }
+        collectCoin()
         bestRow = max(bestRow, playerRow)
         // auto-scroll starts on the first real step forward
         if (playerRow > rowBefore) started = true
+    }
+
+    private fun collectCoin() {
+        val lane = lanes[playerRow] ?: return
+        val column = playerX.roundToInt()
+        if (column !in lane.coins) return
+        lane.coins -= column
+        onEvent?.invoke(GameEvent.COIN)
     }
 
     private fun moveObjects(dt: Float) {
@@ -279,6 +310,8 @@ class GameEngine(private val random: Random = Random.Default) {
     }
 
     private companion object {
+        const val LAST_START_ROW = 2
+        const val POINTS_PER_EXTRA_COIN = 50
         val SHORT_VEHICLES = listOf(VehicleType.RED_CAR, VehicleType.BLUE_CAR, VehicleType.SUV)
     }
 }

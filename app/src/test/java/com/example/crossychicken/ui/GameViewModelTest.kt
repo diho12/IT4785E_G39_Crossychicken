@@ -1,6 +1,7 @@
 package com.example.crossychicken.ui
 
 import com.example.crossychicken.fake.FakeChickenSkinRepository
+import com.example.crossychicken.fake.FakeCoinRepository
 import com.example.crossychicken.fake.FakeHighScoreRepository
 import com.example.crossychicken.fake.FakeSoundSettingsRepository
 import com.example.crossychicken.game.model.ChickenSkin
@@ -19,7 +20,8 @@ class GameViewModelTest {
     private val highScores = FakeHighScoreRepository(best = SAVED_BEST)
     private val soundSettings = FakeSoundSettingsRepository(enabled = true)
     private val chickenSkins = FakeChickenSkinRepository(selected = ChickenSkin.COCOA)
-    private val viewModel by lazy { GameViewModel(highScores, soundSettings, chickenSkins) }
+    private val coins = FakeCoinRepository(total = SAVED_COINS)
+    private val viewModel by lazy { GameViewModel(highScores, soundSettings, chickenSkins, coins) }
 
     @Test
     fun gameViewModel_Initialization_StartScreenWithSavedValues() = runTest {
@@ -30,6 +32,7 @@ class GameViewModelTest {
                 screen = Screen.START,
                 soundOn = false,
                 bestScore = SAVED_BEST,
+                coins = SAVED_COINS,
                 skin = ChickenSkin.COCOA
             ),
             viewModel.uiState.value
@@ -80,7 +83,17 @@ class GameViewModelTest {
         assertEquals(ChickenSkin.GOLDEN, chickenSkins.selected.value)
     }
 
+    @Test
+    fun gameViewModel_CoinsCollected_AddedToSavedCoins() {
+        viewModel.collectCoin()
+        viewModel.collectCoin()
+
+        assertEquals(SAVED_COINS + 2, viewModel.uiState.value.coins)
+        assertEquals(SAVED_COINS + 2, coins.total.value)
+    }
+
     private companion object {
         const val SAVED_BEST = 7
+        const val SAVED_COINS = 12
     }
 }

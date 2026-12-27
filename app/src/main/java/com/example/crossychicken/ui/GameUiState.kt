@@ -9,5 +9,6 @@ data class GameUiState(
     val screen: Screen = Screen.START,
     val soundOn: Boolean = true,
     val bestScore: Int = 0,
+    val coins: Int = 0,
     val skin: ChickenSkin = ChickenSkin.CLASSIC
 )

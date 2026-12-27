@@ -35,6 +35,7 @@ fun CrossyChickenApp(
         when (uiState.screen) {
             Screen.START -> StartScreen(
                 best = uiState.bestScore,
+                coins = uiState.coins,
                 soundOn = uiState.soundOn,
                 skin = uiState.skin,
                 onToggleSound = onToggleSound,

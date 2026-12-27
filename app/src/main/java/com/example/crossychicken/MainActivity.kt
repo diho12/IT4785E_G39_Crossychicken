@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         gameView = GameView(this, viewModel.engine)
         gameView.onGameOver = viewModel::saveScore
+        gameView.onCoinCollected = viewModel::collectCoin
 
         setContent {
             val uiState by viewModel.uiState.collectAsState()
@@ -45,6 +46,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         update = { view ->
                             view.bestScore = uiState.bestScore
+                            view.coins = uiState.coins
                             view.soundOn = uiState.soundOn
                             view.skin = uiState.skin
                         }

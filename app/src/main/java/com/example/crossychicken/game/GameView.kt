@@ -1,9 +1,11 @@
 package com.example.crossychicken.game
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -30,6 +32,11 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
 
     @Volatile var bestScore = 0
 
+    @Volatile var coins = 0
+
+    /** Called on the game thread for every coin the chicken picks up. */
+    @Volatile var onCoinCollected: (() -> Unit)? = null
+
     /** Called on the game thread with the final score when a run ends. */
     @Volatile var onGameOver: ((Int) -> Unit)? = null
 
@@ -39,6 +46,12 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
         typeface = ResourcesCompat.getFont(context, R.font.press_start_2p)
     }
 
+    private val coinIcon = BitmapFactory.decodeResource(
+        resources,
+        R.drawable.coin_1,
+        BitmapFactory.Options().apply { inScaled = false }
+    )
+    private val coinBounds = RectF()
     private val sounds = SoundManager(context)
     private var newRecord = false
     private var scoreSaved = false
@@ -51,8 +64,15 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
         engine.onEvent = { event ->
             when (event) {
                 GameEvent.HOP -> sounds.playHop()
+
                 GameEvent.HIT -> sounds.playHit()
+
                 GameEvent.SPLASH -> sounds.playSplash()
+
+                GameEvent.COIN -> {
+                    sounds.playCoin()
+                    onCoinCollected?.invoke()
+                }
             }
         }
     }
@@ -194,20 +214,34 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
     internal fun drawScene(canvas: Canvas) {
         renderer.draw(canvas, width, height)
         val cell = cellSize()
+        drawHud(canvas, cell)
+        if (!engine.alive) drawGameOver(canvas, cell)
+    }
+
+    /** Score, best score and coins in one line, shrunk if needed to stay clear of the pause button. */
+    private fun drawHud(canvas: Canvas, cell: Float) {
+        val score = resources.getString(
+            R.string.hud_score,
+            engine.bestRow,
+            maxOf(bestScore, engine.bestRow)
+        )
+        val coinText = coins.toString()
+        val left = cell * 0.2f
+        val room = width - left - resources.getDimension(R.dimen.pause_button_size) -
+            2 * resources.getDimension(R.dimen.spacing_small)
+        // the font is monospaced: letters are as wide as the text size
+        val letters = score.length + coinText.length + COIN_LETTERS
+        val size = minOf(cell * 0.3f, room / letters)
 
         textPaint.textAlign = Paint.Align.LEFT
-        drawLabel(
-            canvas,
-            resources.getString(
-                R.string.hud_score,
-                engine.bestRow,
-                maxOf(bestScore, engine.bestRow)
-            ),
-            x = cell * 0.2f,
-            y = cell * 0.8f,
-            size = cell * 0.32f
-        )
-        if (!engine.alive) drawGameOver(canvas, cell)
+        val baseline = cell * 0.8f
+        drawLabel(canvas, score, left, baseline, size)
+        val coinLeft = left + (score.length + 1) * size
+        val coinSize = size * COIN_ICON_SCALE
+        val coinTop = baseline - size / 2f - coinSize / 2f
+        coinBounds.set(coinLeft, coinTop, coinLeft + coinSize, coinTop + coinSize)
+        canvas.drawBitmap(coinIcon, null, coinBounds, null)
+        drawLabel(canvas, coinText, coinLeft + coinSize, baseline, size)
     }
 
     private fun drawGameOver(canvas: Canvas, cell: Float) {
@@ -275,5 +309,9 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
 
         /** Letters in the font are drawn on an 8 x 8 grid. */
         const val GLYPH_PIXELS = 8
+
+        /** The coin picture is twice as large as a letter, with one letter of space before it. */
+        const val COIN_ICON_SCALE = 2f
+        const val COIN_LETTERS = 3
     }
 }

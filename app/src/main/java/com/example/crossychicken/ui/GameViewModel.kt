@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.crossychicken.CrossyChickenApplication
 import com.example.crossychicken.data.ChickenSkinRepository
+import com.example.crossychicken.data.CoinRepository
 import com.example.crossychicken.data.HighScoreRepository
 import com.example.crossychicken.data.SoundSettingsRepository
 import com.example.crossychicken.game.GameEngine
@@ -22,7 +23,8 @@ import kotlinx.coroutines.launch
 class GameViewModel(
     private val highScoreRepository: HighScoreRepository,
     private val soundSettingsRepository: SoundSettingsRepository,
-    private val chickenSkinRepository: ChickenSkinRepository
+    private val chickenSkinRepository: ChickenSkinRepository,
+    private val coinRepository: CoinRepository
 ) : ViewModel() {
 
     /** Held here so a run survives the activity being recreated. */
@@ -36,6 +38,9 @@ class GameViewModel(
             highScoreRepository.best.collect { best ->
                 _uiState.update { it.copy(bestScore = best) }
             }
+        }
+        viewModelScope.launch {
+            coinRepository.total.collect { coins -> _uiState.update { it.copy(coins = coins) } }
         }
         viewModelScope.launch {
             // read once: from here on toggleSound() is the only thing that changes it
@@ -75,6 +80,11 @@ class GameViewModel(
         viewModelScope.launch { highScoreRepository.submit(score) }
     }
 
+    /** Called from the game thread for every coin, so none is lost if the app is closed. */
+    fun collectCoin() {
+        viewModelScope.launch { coinRepository.add(1) }
+    }
+
     private fun show(screen: Screen) {
         _uiState.update { it.copy(screen = screen) }
     }
@@ -86,7 +96,8 @@ class GameViewModel(
                 GameViewModel(
                     container.highScoreRepository,
                     container.soundSettingsRepository,
-                    container.chickenSkinRepository
+                    container.chickenSkinRepository,
+                    container.coinRepository
                 )
             }
         }

@@ -71,6 +71,7 @@ class GameSprites(private val context: Context) {
     private lateinit var shortLogs: Map<LogType, Bitmap>
     private lateinit var longLogs: Map<LogType, Bitmap>
     private lateinit var chickens: Map<ChickenSkin, Map<Direction, Bitmap>>
+    private lateinit var coins: List<Bitmap>
     private lateinit var oakTree: Bitmap
     private lateinit var pineTree: Bitmap
     private lateinit var grassRows: List<Bitmap>
@@ -104,6 +105,7 @@ class GameSprites(private val context: Context) {
                 chicken.transformed { preRotate(direction.degrees) }
             }
         }
+        coins = COIN_FRAMES.map { enlarge(load(it)) }
         oakTree = enlarge(load(R.drawable.tree_oak))
         pineTree = enlarge(load(R.drawable.tree_pine))
 
@@ -133,6 +135,9 @@ class GameSprites(private val context: Context) {
 
     fun chicken(skin: ChickenSkin, facing: Direction): Bitmap =
         chickens.getValue(skin).getValue(facing)
+
+    /** The spinning coin at this moment. */
+    fun coin(timeMs: Long): Bitmap = coins[(timeMs / COIN_FRAME_MS).mod(coins.size)]
 
     /** Every third tree is a pine. */
     fun tree(row: Int, column: Int): Bitmap =
@@ -181,6 +186,14 @@ class GameSprites(private val context: Context) {
     private companion object {
         const val GRASS_ROWS = 7
         const val ROAD_ROWS = 3
+        const val COIN_FRAME_MS = 140L
+        val COIN_FRAMES = listOf(
+            R.drawable.coin_1,
+            R.drawable.coin_1,
+            R.drawable.coin_2,
+            R.drawable.coin_3,
+            R.drawable.coin_2
+        )
     }
 }
 

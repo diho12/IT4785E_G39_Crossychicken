@@ -60,6 +60,17 @@ class UserPreferencesStoreTest {
         assertEquals(ChickenSkin.CLASSIC, ChickenSkinStore(dataStore).selected.first())
     }
 
+    @Test
+    fun coinStore_CoinsAdded_TotalSaved() = runTest {
+        val store = CoinStore(createDataStore())
+        assertEquals(0, store.total.first())
+
+        store.add(1)
+        store.add(2)
+
+        assertEquals(3, store.total.first())
+    }
+
     private fun TestScope.createDataStore(): DataStore<Preferences> =
         PreferenceDataStoreFactory.create(scope = backgroundScope) {
             File(folder.root, "test.preferences_pb")

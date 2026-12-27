@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -27,6 +28,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.crossychicken.R
 
 /** A chunky button that sinks onto its base while pressed. */
@@ -72,9 +74,16 @@ fun GameButton(
                 modifier = Modifier.size(dimensionResource(R.dimen.button_icon_size))
             )
             Spacer(Modifier.width(dimensionResource(R.dimen.spacing_medium)))
+            val style = with(MaterialTheme.typography) { if (primary) titleLarge else titleMedium }
             Text(
                 text = text,
-                style = with(MaterialTheme.typography) { if (primary) titleLarge else titleMedium }
+                // stays on one line, also with a large system font
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 8.sp,
+                    maxFontSize = style.fontSize
+                ),
+                maxLines = 1,
+                style = style
             )
         }
     }
