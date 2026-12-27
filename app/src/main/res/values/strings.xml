@@ -1,3 +1,22 @@
 <resources>
     <string name="app_name">Crossy Chicken</string>
+
+    <!-- Menus -->
+    <string name="play">Play</string>
+    <string name="best_score">Best: %1$d</string>
+    <string name="sound_on">Sound: On</string>
+    <string name="sound_off">Sound: Off</string>
+    <string name="paused">Paused</string>
+    <string name="pause">Pause</string>
+    <string name="pause_symbol" translatable="false">II</string>
+    <string name="resume">Resume</string>
+    <string name="restart">Restart</string>
+    <string name="main_menu">Main Menu</string>
+
+    <!-- Drawn on the game canvas -->
+    <string name="hud_score">"Score: %1$d   Best: %2$d"</string>
+    <string name="game_over">Game Over</string>
+    <string name="final_score">Score: %1$d</string>
+    <string name="new_best">New best!</string>
+    <string name="tap_to_restart">Tap to restart</string>
 </resources>

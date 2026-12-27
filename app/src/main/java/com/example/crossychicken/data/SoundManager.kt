@@ -5,18 +5,7 @@ import android.media.AudioAttributes
 import android.media.SoundPool
 import com.example.crossychicken.R
 
-class SoundManager(context: Context) {
-
-    private val prefs = context.getSharedPreferences("crossy_chicken", Context.MODE_PRIVATE)
-
-    @Volatile private var on = prefs.getBoolean("sound_on", true)
-
-    var enabled: Boolean
-        get() = on
-        set(value) {
-            on = value
-            prefs.edit().putBoolean("sound_on", value).apply()
-        }
+class SoundManager(context: Context, private val settings: SoundSettingsRepository) {
 
     private val pool = SoundPool.Builder()
         .setMaxStreams(4)
@@ -33,7 +22,7 @@ class SoundManager(context: Context) {
     private val splash = pool.load(context, R.raw.splash, 1)
 
     private fun play(id: Int) {
-        if (on) pool.play(id, 1f, 1f, 1, 0, 1f)
+        if (settings.enabled) pool.play(id, 1f, 1f, 1, 0, 1f)
     }
 
     fun playHop() = play(hop)

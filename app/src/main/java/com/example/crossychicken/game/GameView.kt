@@ -8,13 +8,21 @@ import android.graphics.Typeface
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import com.example.crossychicken.R
+import com.example.crossychicken.data.HighScoreRepository
 import com.example.crossychicken.data.HighScoreStore
 import com.example.crossychicken.data.SoundManager
+import com.example.crossychicken.data.SoundSettingsRepository
+import com.example.crossychicken.data.SoundSettingsStore
 import com.example.crossychicken.game.model.LaneType
 import kotlin.math.abs
 
-class GameView(context: Context) :
-    SurfaceView(context),
+class GameView(
+    context: Context,
+    private val engine: GameEngine = GameEngine(),
+    private val highScores: HighScoreRepository = HighScoreStore(context),
+    soundSettings: SoundSettingsRepository = SoundSettingsStore(context)
+) : SurfaceView(context),
     SurfaceHolder.Callback,
     Runnable {
 
@@ -35,10 +43,8 @@ class GameView(context: Context) :
         typeface = Typeface.DEFAULT_BOLD
     }
 
-    private val engine = GameEngine()
-    private val store = HighScoreStore(context)
-    private val sounds = SoundManager(context)
-    private var best = store.best
+    private val sounds = SoundManager(context, soundSettings)
+    private var best = highScores.best
     private var newRecord = false
     private var scoreSaved = false
 
@@ -92,13 +98,10 @@ class GameView(context: Context) :
 
     fun move(dir: Direction) = engine.queueMove(dir)
 
-    var soundEnabled: Boolean
-        get() = sounds.enabled
-        set(value) {
-            sounds.enabled = value
-        }
-
-    fun release() = sounds.release()
+    fun release() {
+        engine.onEvent = null // the engine can outlive this view
+        sounds.release()
+    }
 
     override fun run() {
         var last = System.nanoTime()
@@ -164,9 +167,6 @@ class GameView(context: Context) :
         isPaused = false
     }
 
-    val highScore: Int
-        get() = store.best
-
     private fun cellSize() = width / engine.cols.toFloat()
 
     private fun update(dt: Float) {
@@ -175,8 +175,8 @@ class GameView(context: Context) :
         engine.update(dt, visibleRows)
 
         if (!engine.alive && !scoreSaved) {
-            newRecord = store.submit(engine.bestRow)
-            best = store.best
+            newRecord = highScores.submit(engine.bestRow)
+            best = highScores.best
             scoreSaved = true
         } else if (engine.alive) {
             scoreSaved = false
@@ -267,7 +267,11 @@ class GameView(context: Context) :
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.textSize = cell * 0.6f
         canvas.drawText(
-            "Score: ${engine.bestRow}   Best: ${maxOf(best, engine.bestRow)}",
+            resources.getString(
+                R.string.hud_score,
+                engine.bestRow,
+                maxOf(best, engine.bestRow)
+            ),
             24f,
             cell * 0.8f,
             textPaint
@@ -278,16 +282,35 @@ class GameView(context: Context) :
             canvas.drawColor(COLOR_GAME_OVER_DIM)
             textPaint.textAlign = Paint.Align.CENTER
             textPaint.textSize = cell * 1.0f
-            canvas.drawText("Game Over", width / 2f, height * 0.40f, textPaint)
-            textPaint.textSize = cell * 0.55f
-            canvas.drawText("Score: ${engine.bestRow}", width / 2f, height * 0.48f, textPaint)
             canvas.drawText(
-                if (newRecord) "New best!" else "Best: $best",
+                resources.getString(R.string.game_over),
+                width / 2f,
+                height * 0.40f,
+                textPaint
+            )
+            textPaint.textSize = cell * 0.55f
+            canvas.drawText(
+                resources.getString(R.string.final_score, engine.bestRow),
+                width / 2f,
+                height * 0.48f,
+                textPaint
+            )
+            canvas.drawText(
+                if (newRecord) {
+                    resources.getString(R.string.new_best)
+                } else {
+                    resources.getString(R.string.best_score, best)
+                },
                 width / 2f,
                 height * 0.54f,
                 textPaint
             )
-            canvas.drawText("Tap to restart", width / 2f, height * 0.62f, textPaint)
+            canvas.drawText(
+                resources.getString(R.string.tap_to_restart),
+                width / 2f,
+                height * 0.62f,
+                textPaint
+            )
         }
     }
 
