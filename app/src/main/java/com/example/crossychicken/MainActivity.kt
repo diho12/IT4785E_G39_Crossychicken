@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val uiState by viewModel.uiState.collectAsState()
-            CrossyChickenTheme(darkTheme = false, dynamicColor = false) {
+            CrossyChickenTheme {
                 CrossyChickenApp(
                     uiState = uiState,
                     onPlay = ::play,

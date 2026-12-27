@@ -8,7 +8,6 @@
     <string name="sound_off">Sound: Off</string>
     <string name="paused">Paused</string>
     <string name="pause">Pause</string>
-    <string name="pause_symbol" translatable="false">II</string>
     <string name="resume">Resume</string>
     <string name="restart">Restart</string>
     <string name="main_menu">Main Menu</string>

@@ -1,6 +1,5 @@
 package com.example.crossychicken.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -9,35 +8,42 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = BeakOrange,
+    onPrimary = Ink,
+    secondary = ScarfBlueLight,
+    onSecondary = Ink,
+    tertiary = CombRed,
+    onTertiary = Cream,
+    surface = Ink,
+    onSurface = Cream,
+    surfaceVariant = InkLight,
+    onSurfaceVariant = Cream,
+    outline = InkDark
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-     */
+    primary = BeakOrange,
+    onPrimary = Ink,
+    secondary = ScarfBlue,
+    onSecondary = Cream,
+    tertiary = CombRed,
+    onTertiary = Cream,
+    surface = Cream,
+    onSurface = Ink,
+    surfaceVariant = Color.White,
+    onSurfaceVariant = Ink,
+    outline = Ink
 )
 
 @Composable
 fun CrossyChickenTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Off by default so the menus keep the game's own colors (available on Android 12+)
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -53,6 +59,7 @@ fun CrossyChickenTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
+        shapes = Shapes,
         typography = Typography,
         content = content
     )
