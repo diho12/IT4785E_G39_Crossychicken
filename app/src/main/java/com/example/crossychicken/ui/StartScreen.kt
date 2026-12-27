@@ -128,17 +128,18 @@ private fun GameTitle(modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.displayMedium.copy(textAlign = TextAlign.Center)
     // shrinks to fit when the screen is short or the system font is large
     val autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = style.fontSize)
-    val outline = with(LocalDensity.current) {
-        Stroke(width = dimensionResource(R.dimen.title_outline).toPx(), join = StrokeJoin.Round)
-    }
+    val outline = with(LocalDensity.current) { dimensionResource(R.dimen.title_outline).toPx() }
     Box(modifier) {
-        Text(
-            text = title,
-            modifier = Modifier.clearAndSetSemantics {}, // only the text on top is read out
-            color = Ink,
-            autoSize = autoSize,
-            style = style.copy(drawStyle = outline)
-        )
+        // a wide stroke leaves specks inside round letters; the narrower one fills them
+        listOf(outline, outline * 0.6f).forEach { width ->
+            Text(
+                text = title,
+                modifier = Modifier.clearAndSetSemantics {}, // only the text on top is read out
+                color = Ink,
+                autoSize = autoSize,
+                style = style.copy(drawStyle = Stroke(width = width, join = StrokeJoin.Round))
+            )
+        }
         Text(text = title, color = Cream, autoSize = autoSize, style = style)
     }
 }

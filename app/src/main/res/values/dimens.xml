@@ -4,7 +4,7 @@
     <dimen name="spacing_large">24dp</dimen>
 
     <dimen name="outline_width">3dp</dimen>
-    <dimen name="title_outline">19dp</dimen>
+    <dimen name="title_outline">20dp</dimen>
     <dimen name="button_depth">5dp</dimen>
     <dimen name="button_min_height">52dp</dimen>
     <dimen name="button_icon_size">24dp</dimen>

@@ -31,7 +31,7 @@ class DelayBugRegressionTest {
 
     @Test
     fun startScreen_buttonsAndPauseTransition_respondPromptly() {
-        composeRule.onNodeWithText("Crossy Chicken").assertIsDisplayed()
+        composeRule.onNodeWithText("Crossy2D").assertIsDisplayed()
 
         val initialSoundOn = composeRule
             .onAllNodesWithText("Sound: On")

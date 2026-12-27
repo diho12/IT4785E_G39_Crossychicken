@@ -12,7 +12,7 @@ val Bungee = FontFamily(Font(R.font.bungee_regular))
 
 val Typography = Typography(
     // game title
-    displayMedium = TextStyle(fontFamily = Bungee, fontSize = 52.sp, lineHeight = 1.05.em),
+    displayMedium = TextStyle(fontFamily = Bungee, fontSize = 56.sp, lineHeight = 1.05.em),
     // menu titles
     headlineMedium = TextStyle(fontFamily = Bungee, fontSize = 32.sp, lineHeight = 38.sp),
     // main button

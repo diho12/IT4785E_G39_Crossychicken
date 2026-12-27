@@ -1,4 +1,4 @@
-# Crossy Chicken
+# Crossy2D
 
 > Game arcade 2D dạng lưới (grid-based) trên Android, lấy cảm hứng từ *Crossy Road*. Điều khiển chú gà vượt qua đường xe cộ, sông nước và chướng ngại vật để đạt điểm cao nhất.
 
