@@ -1,0 +1,46 @@
+package com.example.crossychicken.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import java.io.File
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class UserPreferencesStoreTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    @Test
+    fun highScoreStore_LowerScoreSubmitted_RecordKept() = runTest {
+        val store = HighScoreStore(createDataStore())
+        assertEquals(0, store.best.first())
+
+        store.submit(10)
+        store.submit(4)
+
+        assertEquals(10, store.best.first())
+    }
+
+    @Test
+    fun soundSettingsStore_SoundTurnedOff_SettingSaved() = runTest {
+        val store = SoundSettingsStore(createDataStore())
+        assertTrue(store.enabled.first())
+
+        store.setEnabled(false)
+
+        assertFalse(store.enabled.first())
+    }
+
+    private fun TestScope.createDataStore(): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(scope = backgroundScope) {
+            File(folder.root, "test.preferences_pb")
+        }
+}

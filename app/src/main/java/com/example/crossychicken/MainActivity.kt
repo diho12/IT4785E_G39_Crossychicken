@@ -24,13 +24,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val container = (application as CrossyChickenApplication).container
-        gameView = GameView(
-            context = this,
-            engine = viewModel.engine,
-            highScores = container.highScoreRepository,
-            soundSettings = container.soundSettingsRepository
-        )
+        gameView = GameView(this, viewModel.engine)
+        gameView.onGameOver = viewModel::saveScore
 
         setContent {
             val uiState by viewModel.uiState.collectAsState()
@@ -43,7 +38,14 @@ class MainActivity : ComponentActivity() {
                     onMainMenu = ::toMenu,
                     onToggleSound = viewModel::toggleSound
                 ) {
-                    AndroidView(factory = { gameView }, modifier = Modifier.fillMaxSize())
+                    AndroidView(
+                        factory = { gameView },
+                        modifier = Modifier.fillMaxSize(),
+                        update = { view ->
+                            view.bestScore = uiState.bestScore
+                            view.soundOn = uiState.soundOn
+                        }
+                    )
                 }
             }
         }

@@ -1,19 +1,23 @@
 package com.example.crossychicken.data
 
-import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.intPreferencesKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
-class HighScoreStore(context: Context) : HighScoreRepository {
-    private val prefs = context.getSharedPreferences("crossy_chicken", Context.MODE_PRIVATE)
+class HighScoreStore(private val dataStore: DataStore<Preferences>) : HighScoreRepository {
 
-    override var best: Int
-        get() = prefs.getInt("high_score", 0)
-        private set(value) {
-            prefs.edit().putInt("high_score", value).apply()
-        }
+    override val best: Flow<Int> = dataStore.safeData
+        .map { preferences -> preferences[HIGH_SCORE] ?: 0 }
+        .distinctUntilChanged()
 
-    override fun submit(score: Int): Boolean {
-        if (score <= best) return false
-        best = score
-        return true
+    override suspend fun submit(score: Int) = dataStore.safeEdit { preferences ->
+        if (score > (preferences[HIGH_SCORE] ?: 0)) preferences[HIGH_SCORE] = score
+    }
+
+    private companion object {
+        val HIGH_SCORE = intPreferencesKey("high_score")
     }
 }

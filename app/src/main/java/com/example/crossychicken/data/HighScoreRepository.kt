@@ -1,8 +1,10 @@
 package com.example.crossychicken.data
 
-interface HighScoreRepository {
-    val best: Int
+import kotlinx.coroutines.flow.Flow
 
-    /** Saves the score if it beats the record. Returns true on a new record. */
-    fun submit(score: Int): Boolean
+interface HighScoreRepository {
+    val best: Flow<Int>
+
+    /** Saves the score if it beats the record. */
+    suspend fun submit(score: Int)
 }

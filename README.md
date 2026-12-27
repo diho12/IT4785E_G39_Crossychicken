@@ -30,7 +30,7 @@
 - **Android:** `minSdk 24` (Android 7.0+) · `targetSdk 35` · Portrait
 - **Game & Đồ họa 2D:** Custom `SurfaceView` + Android `Canvas`
 - **Giao diện (UI):** Jetpack Compose
-- **Lưu trữ & Âm thanh:** `SharedPreferences` · `SoundPool`
+- **Lưu trữ & Âm thanh:** `DataStore` · `SoundPool`
 
 ---
 

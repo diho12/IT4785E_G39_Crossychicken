@@ -9,20 +9,12 @@ import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import com.example.crossychicken.R
-import com.example.crossychicken.data.HighScoreRepository
-import com.example.crossychicken.data.HighScoreStore
 import com.example.crossychicken.data.SoundManager
-import com.example.crossychicken.data.SoundSettingsRepository
-import com.example.crossychicken.data.SoundSettingsStore
 import com.example.crossychicken.game.model.LaneType
 import kotlin.math.abs
 
-class GameView(
-    context: Context,
-    private val engine: GameEngine = GameEngine(),
-    private val highScores: HighScoreRepository = HighScoreStore(context),
-    soundSettings: SoundSettingsRepository = SoundSettingsStore(context)
-) : SurfaceView(context),
+class GameView(context: Context, private val engine: GameEngine = GameEngine()) :
+    SurfaceView(context),
     SurfaceHolder.Callback,
     Runnable {
 
@@ -36,6 +28,11 @@ class GameView(
 
     @Volatile var isPaused = true
 
+    @Volatile var bestScore = 0
+
+    /** Called on the game thread with the final score when a run ends. */
+    @Volatile var onGameOver: ((Int) -> Unit)? = null
+
     private val paint = Paint()
     private val textPaint = Paint().apply {
         isAntiAlias = true
@@ -43,8 +40,7 @@ class GameView(
         typeface = Typeface.DEFAULT_BOLD
     }
 
-    private val sounds = SoundManager(context, soundSettings)
-    private var best = highScores.best
+    private val sounds = SoundManager(context)
     private var newRecord = false
     private var scoreSaved = false
 
@@ -97,6 +93,12 @@ class GameView(
     }
 
     fun move(dir: Direction) = engine.queueMove(dir)
+
+    var soundOn: Boolean
+        get() = sounds.enabled
+        set(value) {
+            sounds.enabled = value
+        }
 
     fun release() {
         engine.onEvent = null // the engine can outlive this view
@@ -175,8 +177,8 @@ class GameView(
         engine.update(dt, visibleRows)
 
         if (!engine.alive && !scoreSaved) {
-            newRecord = highScores.submit(engine.bestRow)
-            best = highScores.best
+            newRecord = engine.bestRow > bestScore
+            onGameOver?.invoke(engine.bestRow)
             scoreSaved = true
         } else if (engine.alive) {
             scoreSaved = false
@@ -270,7 +272,7 @@ class GameView(
             resources.getString(
                 R.string.hud_score,
                 engine.bestRow,
-                maxOf(best, engine.bestRow)
+                maxOf(bestScore, engine.bestRow)
             ),
             24f,
             cell * 0.8f,
@@ -299,7 +301,7 @@ class GameView(
                 if (newRecord) {
                     resources.getString(R.string.new_best)
                 } else {
-                    resources.getString(R.string.best_score, best)
+                    resources.getString(R.string.best_score, bestScore)
                 },
                 width / 2f,
                 height * 0.54f,
