@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.crossychicken.game.model.ChickenSkin
+import com.example.crossychicken.ui.components.rememberWhiteFlash
 
 /** Draws the game with the current menu on top. State comes in, user actions go out. */
 @Composable
@@ -22,6 +23,8 @@ fun CrossyChickenApp(
     modifier: Modifier = Modifier,
     game: @Composable () -> Unit
 ) {
+    val flash = rememberWhiteFlash()
+
     BackHandler(enabled = uiState.screen != Screen.START) {
         when (uiState.screen) {
             Screen.PLAYING -> onPause()
@@ -30,7 +33,7 @@ fun CrossyChickenApp(
         }
     }
 
-    Box(modifier.fillMaxSize()) {
+    Box(with(flash) { modifier.fillMaxSize().whiteFlash() }) {
         game()
 
         when (uiState.screen) {
@@ -40,7 +43,7 @@ fun CrossyChickenApp(
                 soundOn = uiState.soundOn,
                 skin = uiState.skin,
                 onToggleSound = onToggleSound,
-                onPlay = onPlay,
+                onPlay = { flash.cover(onPlay) },
                 onCustomize = onCustomize
             )
 
@@ -61,7 +64,7 @@ fun CrossyChickenApp(
                 onToggleSound = onToggleSound,
                 onResume = onResume,
                 onRestart = onPlay,
-                onMainMenu = onMainMenu
+                onMainMenu = { flash.cover(onMainMenu) }
             )
         }
     }
