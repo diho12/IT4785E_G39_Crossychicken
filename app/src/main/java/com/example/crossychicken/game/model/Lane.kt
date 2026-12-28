@@ -9,7 +9,9 @@ class Lane(
     val speed: Float = 0f,
     val cars: List<Car> = emptyList<Car>(),
     val logs: List<WoodLog> = emptyList<WoodLog>(),
-    val obstacles: Set<Int> = emptySet<Int>()
+    val obstacles: Set<Int> = emptySet<Int>(),
+    /** Cars and logs come back after this many cells. */
+    val loop: Float = 0f
 ) {
     /** Columns with a coin; only on grass, and never on an obstacle. */
     var coins: Set<Int> = emptySet()

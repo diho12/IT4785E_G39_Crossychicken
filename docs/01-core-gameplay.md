@@ -99,7 +99,7 @@ Các thành phần đặc trưng của thể loại giúp chơi vô hạn, công
 
 ### Công việc
 
-- [x] Sinh làn theo block & đảm bảo đường đi (`nextType`, `createLane`, tránh cây 2 hàng cỏ liên tiếp trong `GameEngine.kt`); hai làn sông cạnh nhau luôn chảy ngược chiều để luôn có lối qua; xe tải và xe bồn chỉ ở làn có 2 xe.
+- [x] Sinh làn theo block & đảm bảo đường đi (`nextType`, `createLane`, tránh cây 2 hàng cỏ liên tiếp trong `GameEngine.kt`); hai làn sông cạnh nhau luôn chảy ngược chiều để luôn có lối qua; xe tải và xe bồn chỉ ở làn có 2 xe; khoảng cách giữa các xe là 1, 1.5 hoặc 2 lần mức cơ bản tuỳ làn.
 - [ ] Tách thông số độ khó (`DifficultyConfig`) thay vì hard-code, và scale tốc độ/mật độ xe theo điểm.
 - [ ] Pool cho `Car`, `WoodLog`, `Coin` (nếu Profiler cho thấy áp lực GC).
 - [ ] Bổ sung cơ chế đại bàng / tàu hỏa (nếu đưa vào phạm vi).

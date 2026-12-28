@@ -125,9 +125,9 @@ class GameEngine(private val random: Random = Random.Default) {
                 val types = if (count == 2) VehicleType.entries else SHORT_VEHICLES
                 val gap = span / count
                 val cars = List(count) { i ->
-                    Car(-3f + i * gap + random.nextFloat(), types.random(random))
+                    Car(LEFT_EDGE + i * gap + random.nextFloat(), types.random(random))
                 }
-                Lane(row, type, speed, cars = cars)
+                Lane(row, type, speed, cars = cars, loop = spreadOut(cars))
             }
 
             LaneType.RIVER -> {
@@ -138,9 +138,9 @@ class GameEngine(private val random: Random = Random.Default) {
                 val gap = span / count
                 val offset = random.nextFloat() * gap
                 val logs = List(count) { i ->
-                    WoodLog(-3f + offset + i * gap, length, LogType.entries.random(random))
+                    WoodLog(LEFT_EDGE + offset + i * gap, length, LogType.entries.random(random))
                 }
-                Lane(row, type, speed, logs = logs)
+                Lane(row, type, speed, logs = logs, loop = span)
             }
 
             LaneType.GRASS -> {
@@ -153,6 +153,25 @@ class GameEngine(private val random: Random = Random.Default) {
                 Lane(row, type, obstacles = obstacles)
             }
         }
+    }
+
+    /**
+     * Makes the gaps between the vehicles of a lane 1, 1.5 or 2 times as wide, so some lanes
+     * are busier than others. Returns the length of the loop the vehicles then drive in.
+     */
+    private fun spreadOut(cars: List<Car>): Float {
+        val factor = GAP_FACTORS.random(random)
+        val gaps = cars.indices.map { i ->
+            val next = if (i == cars.lastIndex) cars.first().x + span else cars[i + 1].x
+            (next - cars[i].x - cars[i].length) * factor
+        }
+        val loop = (cars.map { it.length } + gaps).sum()
+        var position = random.nextFloat() * loop
+        cars.forEachIndexed { i, car ->
+            car.x = LEFT_EDGE + position % loop
+            position += car.length + gaps[i]
+        }
+        return loop
     }
 
     /**
@@ -248,11 +267,11 @@ class GameEngine(private val random: Random = Random.Default) {
         for (lane in lanes.values) {
             when (lane.type) {
                 LaneType.ROAD -> for (car in lane.cars) {
-                    car.x = wrap(car.x + lane.speed * dt, lane.speed)
+                    car.x = wrap(car.x + lane.speed * dt, lane)
                 }
 
                 LaneType.RIVER -> for (log in lane.logs) {
-                    log.x = wrap(log.x + lane.speed * dt, lane.speed)
+                    log.x = wrap(log.x + lane.speed * dt, lane)
                 }
 
                 LaneType.GRASS -> {}
@@ -260,9 +279,9 @@ class GameEngine(private val random: Random = Random.Default) {
         }
     }
 
-    private fun wrap(x: Float, speed: Float): Float = when {
-        speed > 0 && x >= cols + 1 -> x - span
-        speed < 0 && x < -3f -> x + span
+    private fun wrap(x: Float, lane: Lane): Float = when {
+        lane.speed > 0 && x >= LEFT_EDGE + lane.loop -> x - lane.loop
+        lane.speed < 0 && x < LEFT_EDGE -> x + lane.loop
         else -> x
     }
 
@@ -326,6 +345,10 @@ class GameEngine(private val random: Random = Random.Default) {
 
     private companion object {
         const val LAST_START_ROW = 2
+
+        /** Cars and logs leave and enter the lane here, out of sight. */
+        const val LEFT_EDGE = -3f
+        val GAP_FACTORS = listOf(1f, 1.5f, 2f)
         const val POINTS_PER_EXTRA_COIN = 50
         val SHORT_VEHICLES = listOf(VehicleType.RED_CAR, VehicleType.BLUE_CAR, VehicleType.SUV)
     }
