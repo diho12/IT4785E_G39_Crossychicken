@@ -6,7 +6,7 @@ Các mục không thuộc một màn hình cụ thể nhưng ảnh hưởng toà
 
 ## F12 – Audio + xử lý lifecycle
 
-- [+] **Trạng thái:** Improvable *(đã có `SoundPool` SFX (nhảy, va chạm, rơi nước, nhặt xu), nút Sound On/Off, `onPause`/`SurfaceHolder` lifecycle; có thể nâng cấp thêm)*  |  **Conflict:** 🟡  |  **Phụ thuộc:** F03
+- [+] **Trạng thái:** Improvable *(đã có `SoundPool` SFX (nhảy, va chạm, rơi nước, nhặt xu, rồ ga), nút Sound On/Off, `onPause`/`SurfaceHolder` lifecycle; có thể nâng cấp thêm)*  |  **Conflict:** 🟡  |  **Phụ thuộc:** F03
 - **Cost nâng cấp:** **Thấp (~1–1.5 giờ)** để bổ sung `AudioFocus` và 1 track nhạc nền loop gắn vào `SoundManager` hiện tại *(thấp hơn mức ~2–4 giờ nếu tách `AudioManager` + `ExoPlayer` + slider âm lượng riêng)*.
 
 ### Mục tiêu

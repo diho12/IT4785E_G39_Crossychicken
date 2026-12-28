@@ -15,11 +15,11 @@ Một tầng logic game độc lập với Android, kiểm thử được bằng
 
 ### Phạm vi
 
-- [x] Mô hình lưới: `Lane` (`GRASS`, `ROAD`, `RIVER`), `Car`, `WoodLog`, vị trí gà theo `playerRow` / `playerX` *(chưa có `ROAD_RAIL` / ray tàu)*.
+- [x] Mô hình lưới: `Lane` (`GRASS`, `ROAD`, `RIVER`, `EXPRESS`), `Car`, `WoodLog`, vị trí gà theo `playerRow` / `playerX` *(chưa có `ROAD_RAIL` / ray tàu)*.
 - [x] Di chuyển gà theo ô: tiến, lùi, trái, phải (`Direction`); chặn khi gặp vật cản (cây trên cỏ).
 - [x] Va chạm: `hitByCar()`, đứng trên gỗ `riverKills()`, chết khi rơi nước hoặc tụt sau camera.
 - [x] Tính điểm: `bestRow` = hàng xa nhất đạt được (không cộng lại khi lùi rồi tiến lại).
-- [~] Điều kiện thua và phát event: `onEvent` phát `GameEvent` (`HOP`, `HIT`, `SPLASH`, `COIN`), `deathCause` cho biết lý do chết; chưa có event `ScoreChanged`.
+- [~] Điều kiện thua và phát event: `onEvent` phát `GameEvent` (`HOP`, `HIT`, `SPLASH`, `COIN`, `EXPRESS_WARNING`), `deathCause` cho biết lý do chết; chưa có event `ScoreChanged`.
 
 ### Công việc (đối chiếu theo hướng demo)
 
@@ -27,13 +27,13 @@ Một tầng logic game độc lập với Android, kiểm thử được bằng
 - [x] Xử lý va chạm thuần Kotlin không dùng `android.graphics.Rect` (`hitByCar`, `riverKills`, `isBlocked` trong `GameEngine`).
 - [x] Tính điểm `bestRow` = hàng xa nhất đạt được.
 - [~] `GameEngine.update(rawDt, visibleRows)` + `onEvent`: đã chạy ổn; cần cân nhắc bổ sung fixed timestep / thêm `ScoreChanged` khi đưa điểm vào ViewModel (F05).
-- [~] Unit test: đã có [`GameEngineResponsivenessTest`](../app/src/test/java/com/example/crossychicken/GameEngineResponsivenessTest.kt) (queue input), [`DeathTest`](../app/src/test/java/com/example/crossychicken/game/DeathTest.kt) (xe, nước, tụt sau camera), [`RiverLaneTest`](../app/src/test/java/com/example/crossychicken/game/RiverLaneTest.kt), [`RoadLaneTest`](../app/src/test/java/com/example/crossychicken/game/RoadLaneTest.kt), [`CoinTest`](../app/src/test/java/com/example/crossychicken/game/CoinTest.kt), [`ChickenFacingTest`](../app/src/test/java/com/example/crossychicken/game/ChickenFacingTest.kt); **còn thiếu** test không cộng điểm khi lùi, đứng trên gỗ, biên map.
+- [~] Unit test: đã có [`GameEngineResponsivenessTest`](../app/src/test/java/com/example/crossychicken/GameEngineResponsivenessTest.kt) (queue input), [`DeathTest`](../app/src/test/java/com/example/crossychicken/game/DeathTest.kt) (xe, nước, tụt sau camera), [`RiverLaneTest`](../app/src/test/java/com/example/crossychicken/game/RiverLaneTest.kt), [`RoadLaneTest`](../app/src/test/java/com/example/crossychicken/game/RoadLaneTest.kt), [`ExpressLaneTest`](../app/src/test/java/com/example/crossychicken/game/ExpressLaneTest.kt), [`CoinTest`](../app/src/test/java/com/example/crossychicken/game/CoinTest.kt), [`ChickenFacingTest`](../app/src/test/java/com/example/crossychicken/game/ChickenFacingTest.kt); **còn thiếu** test không cộng điểm khi lùi, đứng trên gỗ, biên map.
 
 ### Giao diện hiện tại của Demo (giữ làm chuẩn core)
 
 ```kotlin
 enum class Direction { UP, DOWN, LEFT, RIGHT }
-enum class GameEvent { HOP, HIT, SPLASH, COIN }
+enum class GameEvent { HOP, HIT, SPLASH, COIN, EXPRESS_WARNING }
 enum class DeathCause { HIT, DROWNED }
 
 class GameEngine(random: Random = Random.Default) {
@@ -93,13 +93,13 @@ Các thành phần đặc trưng của thể loại giúp chơi vô hạn, công
 - [x] **Sinh map theo hàng phía trước**, thu hồi hàng phía sau camera (`ensureLanes`, `lanes.keys.removeAll`); tái lập được bằng `Random(seed)`.
 - [ ] **Object pooling** cho xe, gỗ, hiệu ứng (hiện tạo đối tượng mới khi sinh lane).
 - [x] **Camera**: tự cuộn `cameraRow` sau bước tiến đầu tiên, bám theo `bestRow - 3` và xử lý thua khi tụt khỏi camera (`playerRow < cameraRow - 0.9f`).
-- [~] **Hazard**: đã có gỗ chở gà (`RIVER`), xe (`ROAD`), cây cản trên cỏ (`GRASS`); **chưa có** tàu hỏa (cảnh báo trước) và cơ chế đại bàng bắt gà trực quan.
+- [~] **Hazard**: đã có gỗ chở gà (`RIVER`), xe (`ROAD`), làn cao tốc có cảnh báo trước (`EXPRESS`), cây cản trên cỏ (`GRASS`); **chưa có** tàu hỏa (cảnh báo trước) và cơ chế đại bàng bắt gà trực quan.
 - [~] **Độ khó tăng dần**: đã tăng tốc độ cuộn camera theo `bestRow`; **chưa** tăng tốc độ/mật độ xe hay tỉ lệ sông theo điểm.
 - [x] **Coin** xuất hiện ngẫu nhiên trên ô cỏ trống, giữa hai đoạn nguy hiểm: 1 xu mỗi đoạn, thêm 1 xu cho mỗi 50 điểm.
 
 ### Công việc
 
-- [x] Sinh làn theo block & đảm bảo đường đi (`nextType`, `createLane`, tránh cây 2 hàng cỏ liên tiếp trong `GameEngine.kt`); hai làn sông cạnh nhau luôn chảy ngược chiều để luôn có lối qua; xe tải và xe bồn chỉ ở làn có 2 xe; khoảng cách giữa các xe là 1, 1.5 hoặc 2 lần mức cơ bản tuỳ làn.
+- [x] Sinh làn theo block & đảm bảo đường đi (`nextType`, `createLane`, tránh cây 2 hàng cỏ liên tiếp trong `GameEngine.kt`); hai làn sông cạnh nhau luôn chảy ngược chiều để luôn có lối qua; xe tải và xe bồn chỉ ở làn có 2 xe; khoảng cách giữa các xe là 1, 1.5 hoặc 2 lần mức cơ bản tuỳ làn; làn cao tốc trông như đường thường, luôn nằm ngay sau cỏ, cảnh báo 1 giây (dấu `!` và tiếng rồ ga) rồi xe mới chạy qua.
 - [ ] Tách thông số độ khó (`DifficultyConfig`) thay vì hard-code, và scale tốc độ/mật độ xe theo điểm.
 - [ ] Pool cho `Car`, `WoodLog`, `Coin` (nếu Profiler cho thấy áp lực GC).
 - [ ] Bổ sung cơ chế đại bàng / tàu hỏa (nếu đưa vào phạm vi).

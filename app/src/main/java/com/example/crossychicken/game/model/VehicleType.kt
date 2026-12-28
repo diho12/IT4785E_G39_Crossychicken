@@ -6,5 +6,8 @@ enum class VehicleType(val length: Float) {
     BLUE_CAR(1.5f),
     SUV(1.75f),
     TRUCK(2.5f),
-    TANKER(3f)
+    TANKER(3f),
+
+    /** Only drives in express lanes. */
+    MUSCLE_CAR(2f)
 }

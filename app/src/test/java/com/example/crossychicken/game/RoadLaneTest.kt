@@ -20,7 +20,7 @@ class RoadLaneTest {
     fun roadLanes_Generated_EveryVehicleTypeAppears() {
         val types = roads.flatMap { it.cars }.map { it.type }.toSet()
 
-        assertEquals(VehicleType.entries.toSet(), types)
+        assertEquals(VehicleType.entries.toSet() - VehicleType.MUSCLE_CAR, types)
     }
 
     @Test

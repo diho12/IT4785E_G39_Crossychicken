@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
 import com.example.crossychicken.game.model.ChickenSkin
+import com.example.crossychicken.game.model.ExpressPhase
 import com.example.crossychicken.game.model.Lane
 import com.example.crossychicken.game.model.LaneType
 import kotlin.math.roundToInt
@@ -58,6 +59,20 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
 
             DeathCause.DROWNED -> drawSplash(canvas, centerY = chickenTop + cell / 2f)
         }
+        for (row in rows) engine.lanes[row]?.let { drawWarning(canvas, it) }
+    }
+
+    /** A blinking bubble on the side where the express car is about to appear. */
+    private fun drawWarning(canvas: Canvas, lane: Lane) {
+        val express = lane.express ?: return
+        if (express.phase != ExpressPhase.WARNING ||
+            express.timer % BLINK_SECONDS < BLINK_OFF
+        ) {
+            return
+        }
+        val fromLeft = lane.speed > 0
+        val column = if (fromLeft) 0 else engine.cols - 1
+        drawSprite(canvas, sprites.warning(fromLeft), column.toFloat(), rowTop(lane.row))
     }
 
     /** The chicken bursts into feathers in its own color. */
@@ -97,7 +112,8 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
         when (lane.type) {
             LaneType.GRASS -> canvas.drawBitmap(sprites.grassRow(lane.row), 0f, top, null)
 
-            LaneType.ROAD -> canvas.drawBitmap(sprites.roadRow(lane.row), 0f, top, null)
+            LaneType.ROAD, LaneType.EXPRESS ->
+                canvas.drawBitmap(sprites.roadRow(lane.row), 0f, top, null)
 
             LaneType.RIVER -> {
                 // the waves drift along with the logs
@@ -111,8 +127,8 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
     /** What belongs on the line between a row and the one above it. */
     private fun drawBorder(canvas: Canvas, lower: Lane, upper: Lane) {
         val y = rowTop(lower.row)
-        val lowerIsRoad = lower.type == LaneType.ROAD
-        val upperIsRoad = upper.type == LaneType.ROAD
+        val lowerIsRoad = lower.type.isRoad()
+        val upperIsRoad = upper.type.isRoad()
         when {
             lowerIsRoad && upperIsRoad -> {
                 val sameWay = lower.speed * upper.speed > 0
@@ -131,6 +147,8 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
                 canvas.drawBitmap(sprites.bankBottom, 0f, (y - pixels(3)).toFloat(), null)
         }
     }
+
+    private fun LaneType.isRoad() = this == LaneType.ROAD || this == LaneType.EXPRESS
 
     private fun drawEdgeLine(canvas: Canvas, top: Int) {
         linePaint.color = LINE_WHITE
@@ -163,7 +181,7 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
                 for (column in lane.coins) drawSprite(canvas, coin, column.toFloat(), top)
             }
 
-            LaneType.ROAD -> for (car in lane.cars) {
+            LaneType.ROAD, LaneType.EXPRESS -> for (car in lane.vehicles) {
                 drawSprite(canvas, sprites.vehicle(car.type, lane.speed < 0), car.x, middle)
             }
 
@@ -184,6 +202,9 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
     private fun pixels(count: Int) = (count * cell / PIXELS_PER_CELL).roundToInt().coerceAtLeast(1)
 
     private companion object {
+        const val BLINK_SECONDS = 0.25f
+        const val BLINK_OFF = 0.07f
+
         /** Size of the sinking chicken in the first steps of the splash, in cells. */
         val SINKING_SIZES = listOf(1f, 0.8f, 0.55f)
         val GRASS_COLOR = Color.parseColor("#74A333")
