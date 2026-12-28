@@ -31,6 +31,7 @@ val VehicleType.drawableRes: Int
         VehicleType.SUV -> R.drawable.vehicle_suv
         VehicleType.TRUCK -> R.drawable.vehicle_truck
         VehicleType.TANKER -> R.drawable.vehicle_tanker
+        VehicleType.MUSCLE_CAR -> R.drawable.vehicle_muscle_car
     }
 
 /** Logs are two or three cells long; each length has its own picture, so pixels stay square. */
@@ -94,6 +95,9 @@ class GameSprites(private val context: Context) {
     private lateinit var grassRows: List<Bitmap>
     private lateinit var roadRows: List<Bitmap>
 
+    private lateinit var warningLeft: Bitmap
+    private lateinit var warningRight: Bitmap
+
     /** One cell wider than the screen, so it can slide sideways. */
     lateinit var waterRow: Bitmap
         private set
@@ -138,6 +142,8 @@ class GameSprites(private val context: Context) {
         roadRows = List(ROAD_ROWS) { row ->
             tileRow(columns) { column -> if (column == row * 3 + 1) crackedRoad else road }
         }
+        warningLeft = enlarge(load(R.drawable.warning))
+        warningRight = warningLeft.transformed { preScale(-1f, 1f) }
         val water = load(R.drawable.water)
         waterRow = tileRow(columns + 1) { water }
         val top = load(R.drawable.bank_top)
@@ -148,6 +154,9 @@ class GameSprites(private val context: Context) {
 
     fun vehicle(type: VehicleType, faceLeft: Boolean): Bitmap =
         (if (faceLeft) vehiclesLeft else vehiclesRight).getValue(type)
+
+    /** A bubble that points to the left or right side of the screen. */
+    fun warning(left: Boolean): Bitmap = if (left) warningLeft else warningRight
 
     fun log(type: LogType, length: Float): Bitmap =
         (if (length > 2f) longLogs else shortLogs).getValue(type)

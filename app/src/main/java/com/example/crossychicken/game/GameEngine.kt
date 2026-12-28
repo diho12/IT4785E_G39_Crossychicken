@@ -1,6 +1,8 @@
 package com.example.crossychicken.game
 
 import com.example.crossychicken.game.model.Car
+import com.example.crossychicken.game.model.Express
+import com.example.crossychicken.game.model.ExpressPhase
 import com.example.crossychicken.game.model.Lane
 import com.example.crossychicken.game.model.LaneType
 import com.example.crossychicken.game.model.LogType
@@ -15,7 +17,7 @@ import kotlin.random.Random
 
 enum class Direction { UP, DOWN, LEFT, RIGHT }
 
-enum class GameEvent { HOP, HIT, SPLASH, COIN }
+enum class GameEvent { HOP, HIT, SPLASH, COIN, EXPRESS_WARNING }
 
 /** Decides which animation is shown: a puff of feathers or a splash. */
 enum class DeathCause { HIT, DROWNED }
@@ -114,7 +116,7 @@ class GameEngine(private val random: Random = Random.Default) {
     }
 
     private fun createLane(row: Int): Lane {
-        val type = nextType(row)
+        val type = roadOrExpress(row, nextType(row))
         val dir = laneDirection(row, type)
         return when (type) {
             LaneType.ROAD -> {
@@ -122,12 +124,17 @@ class GameEngine(private val random: Random = Random.Default) {
                 val speed = dir * (1.5f + random.nextFloat() * 2.5f)
                 val count = random.nextInt(2, 4)
                 // trucks and tankers only drive in lanes with room to spare
-                val types = if (count == 2) VehicleType.entries else SHORT_VEHICLES
+                val types = if (count == 2) ROAD_VEHICLES else SHORT_VEHICLES
                 val gap = span / count
                 val cars = List(count) { i ->
-                    Car(-3f + i * gap + random.nextFloat(), types.random(random))
+                    Car(LEFT_EDGE + i * gap + random.nextFloat(), types.random(random))
                 }
-                Lane(row, type, speed, cars = cars)
+                Lane(row, type, speed, cars = cars, loop = spreadOut(cars))
+            }
+
+            LaneType.EXPRESS -> {
+                prevRowHadObstacles = false
+                Lane(row, type, dir * EXPRESS_SPEED, express = Express())
             }
 
             LaneType.RIVER -> {
@@ -138,9 +145,9 @@ class GameEngine(private val random: Random = Random.Default) {
                 val gap = span / count
                 val offset = random.nextFloat() * gap
                 val logs = List(count) { i ->
-                    WoodLog(-3f + offset + i * gap, length, LogType.entries.random(random))
+                    WoodLog(LEFT_EDGE + offset + i * gap, length, LogType.entries.random(random))
                 }
-                Lane(row, type, speed, logs = logs)
+                Lane(row, type, speed, logs = logs, loop = span)
             }
 
             LaneType.GRASS -> {
@@ -153,6 +160,35 @@ class GameEngine(private val random: Random = Random.Default) {
                 Lane(row, type, obstacles = obstacles)
             }
         }
+    }
+
+    /**
+     * Some roads start with an express lane. It looks like any other road until the warning,
+     * and it always comes after grass, so the chicken has a safe place to wait.
+     */
+    private fun roadOrExpress(row: Int, type: LaneType): LaneType {
+        val afterGrass = lanes[row - 1]?.type == LaneType.GRASS
+        val isExpress = type == LaneType.ROAD && afterGrass && random.nextFloat() < EXPRESS_CHANCE
+        return if (isExpress) LaneType.EXPRESS else type
+    }
+
+    /**
+     * Makes the gaps between the vehicles of a lane 1, 1.5 or 2 times as wide, so some lanes
+     * are busier than others. Returns the length of the loop the vehicles then drive in.
+     */
+    private fun spreadOut(cars: List<Car>): Float {
+        val factor = GAP_FACTORS.random(random)
+        val gaps = cars.indices.map { i ->
+            val next = if (i == cars.lastIndex) cars.first().x + span else cars[i + 1].x
+            (next - cars[i].x - cars[i].length) * factor
+        }
+        val loop = (cars.map { it.length } + gaps).sum()
+        var position = random.nextFloat() * loop
+        cars.forEachIndexed { i, car ->
+            car.x = LEFT_EDGE + position % loop
+            position += car.length + gaps[i]
+        }
+        return loop
     }
 
     /**
@@ -248,29 +284,56 @@ class GameEngine(private val random: Random = Random.Default) {
         for (lane in lanes.values) {
             when (lane.type) {
                 LaneType.ROAD -> for (car in lane.cars) {
-                    car.x = wrap(car.x + lane.speed * dt, lane.speed)
+                    car.x = wrap(car.x + lane.speed * dt, lane)
                 }
 
                 LaneType.RIVER -> for (log in lane.logs) {
-                    log.x = wrap(log.x + lane.speed * dt, lane.speed)
+                    log.x = wrap(log.x + lane.speed * dt, lane)
                 }
+
+                LaneType.EXPRESS -> lane.express?.let { moveExpress(it, lane, dt) }
 
                 LaneType.GRASS -> {}
             }
         }
     }
 
-    private fun wrap(x: Float, speed: Float): Float = when {
-        speed > 0 && x >= cols + 1 -> x - span
-        speed < 0 && x < -3f -> x + span
+    /** Empty until the chicken is on the row before it, then a warning, then the car. */
+    private fun moveExpress(express: Express, lane: Lane, dt: Float) {
+        express.timer -= dt
+        val car = express.car
+        when (express.phase) {
+            ExpressPhase.EMPTY -> if (playerRow in lane.row - 1..lane.row && express.timer <= 0f) {
+                express.phase = ExpressPhase.WARNING
+                express.timer = EXPRESS_WARNING_SECONDS
+                onEvent?.invoke(GameEvent.EXPRESS_WARNING)
+            }
+
+            ExpressPhase.WARNING -> if (express.timer <= 0f) {
+                express.phase = ExpressPhase.PASSING
+                car.x = if (lane.speed > 0) -car.length else cols.toFloat()
+            }
+
+            ExpressPhase.PASSING -> {
+                car.x += lane.speed * dt
+                if (car.x < -car.length || car.x > cols) {
+                    express.phase = ExpressPhase.EMPTY
+                    express.timer = 1f + random.nextFloat() * 1.5f
+                }
+            }
+        }
+    }
+
+    private fun wrap(x: Float, lane: Lane): Float = when {
+        lane.speed > 0 && x >= LEFT_EDGE + lane.loop -> x - lane.loop
+        lane.speed < 0 && x < LEFT_EDGE -> x + lane.loop
         else -> x
     }
 
     private fun hitByCar(): Boolean {
         val lane = lanes[playerRow] ?: return false
-        if (lane.type != LaneType.ROAD) return false
         val margin = 0.1f
-        return lane.cars.any { car ->
+        return lane.vehicles.any { car ->
             car.x + margin < playerX + 1 && car.x + car.length - margin > playerX
         }
     }
@@ -326,7 +389,15 @@ class GameEngine(private val random: Random = Random.Default) {
 
     private companion object {
         const val LAST_START_ROW = 2
+
+        /** Cars and logs leave and enter the lane here, out of sight. */
+        const val LEFT_EDGE = -3f
+        val GAP_FACTORS = listOf(1f, 1.5f, 2f)
         const val POINTS_PER_EXTRA_COIN = 50
+        const val EXPRESS_CHANCE = 0.35f
+        const val EXPRESS_SPEED = 18f
+        const val EXPRESS_WARNING_SECONDS = 1f
+        val ROAD_VEHICLES = VehicleType.entries - VehicleType.MUSCLE_CAR
         val SHORT_VEHICLES = listOf(VehicleType.RED_CAR, VehicleType.BLUE_CAR, VehicleType.SUV)
     }
 }

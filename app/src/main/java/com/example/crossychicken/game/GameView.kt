@@ -69,6 +69,8 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
 
                 GameEvent.SPLASH -> sounds.playSplash()
 
+                GameEvent.EXPRESS_WARNING -> sounds.playRev()
+
                 GameEvent.COIN -> {
                     sounds.playCoin()
                     onCoinCollected?.invoke()
