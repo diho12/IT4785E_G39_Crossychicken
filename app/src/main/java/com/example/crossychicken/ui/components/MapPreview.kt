@@ -12,13 +12,12 @@ import com.example.crossychicken.R
 import com.example.crossychicken.game.PIXELS_PER_CELL
 import com.example.crossychicken.game.SPRITE_HEIGHT
 import com.example.crossychicken.game.art
-import com.example.crossychicken.game.drawableRes
 import com.example.crossychicken.game.model.GameMap
 import com.example.crossychicken.game.model.LogType
 import kotlin.math.ceil
 import kotlin.random.Random
 
-/** A small piece of a map: a row of ground with obstacles above a row of water with logs. */
+/** A small piece of a map: a row of ground with obstacles above a row of water with both kinds of logs. */
 @Composable
 fun MapPreview(map: GameMap, modifier: Modifier = Modifier) {
     val art = map.art
@@ -27,7 +26,7 @@ fun MapPreview(map: GameMap, modifier: Modifier = Modifier) {
     val bank = ImageBitmap.imageResource(art.bankTop)
     val obstacle = ImageBitmap.imageResource(art.obstacle)
     val rareObstacle = ImageBitmap.imageResource(art.rareObstacle)
-    val log = ImageBitmap.imageResource(LogType.BARK.drawableRes(2f))
+    val logs = LogType.entries.map { ImageBitmap.imageResource(art.log(it).short) }
 
     Canvas(
         modifier
@@ -50,7 +49,7 @@ fun MapPreview(map: GameMap, modifier: Modifier = Modifier) {
             }
             if (column % 4 == 1) {
                 val top = cell + cell * (1f - SPRITE_HEIGHT) / 2f
-                drawPixelArt(log, column * cell, top, pixel)
+                drawPixelArt(logs[column / 4 % logs.size], column * cell, top, pixel)
             }
         }
     }

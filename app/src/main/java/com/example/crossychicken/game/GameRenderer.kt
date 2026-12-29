@@ -13,6 +13,7 @@ import com.example.crossychicken.game.model.ExpressPhase
 import com.example.crossychicken.game.model.GameMap
 import com.example.crossychicken.game.model.Lane
 import com.example.crossychicken.game.model.LaneType
+import com.example.crossychicken.game.model.LogType
 import kotlin.math.roundToInt
 
 /** Draws the game world in layers: ground, road markings and river banks, then everything on it. */
@@ -191,6 +192,12 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
 
             LaneType.RIVER -> for (log in lane.logs) {
                 drawSprite(canvas, sprites.log(log.type, log.length), log.x, middle)
+                val floating = sprites.floating
+                if (floating != null && log.type == LogType.BARK) {
+                    // in the gap after the log, and out of sight when it starts over
+                    val x = (log.x + log.length + FLOATING_GAP + 1f).mod(lane.loop) - 1f
+                    drawSprite(canvas, floating, x, top)
+                }
             }
         }
     }
@@ -208,6 +215,9 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
     private companion object {
         const val BLINK_SECONDS = 0.25f
         const val BLINK_OFF = 0.07f
+
+        /** Between a log and what floats behind it, in cells; the narrowest gap is 1.3 cells. */
+        const val FLOATING_GAP = 0.15f
 
         /** Size of the sinking chicken in the first steps of the splash, in cells. */
         val SINKING_SIZES = listOf(1f, 0.8f, 0.55f)

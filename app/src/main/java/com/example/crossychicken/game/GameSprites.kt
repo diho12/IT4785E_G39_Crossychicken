@@ -35,13 +35,6 @@ val VehicleType.drawableRes: Int
         VehicleType.MUSCLE_CAR -> R.drawable.vehicle_muscle_car
     }
 
-/** Logs are two or three cells long; each length has its own picture, so pixels stay square. */
-@DrawableRes
-fun LogType.drawableRes(length: Float): Int = when (this) {
-    LogType.BARK -> if (length > 2f) R.drawable.log_bark_long else R.drawable.log_bark_short
-    LogType.MOSSY -> if (length > 2f) R.drawable.log_mossy_long else R.drawable.log_mossy_short
-}
-
 @get:DrawableRes
 val ChickenSkin.topDrawableRes: Int
     get() = when (this) {
@@ -88,6 +81,10 @@ class GameSprites(private val context: Context) {
     private lateinit var warningLeft: Bitmap
     private lateinit var warningRight: Bitmap
 
+    /** Lily pads or ice that drift between the logs, on the maps that have them. */
+    var floating: Bitmap? = null
+        private set
+
     /** One cell wider than the screen, so it can slide sideways. */
     lateinit var waterRow: Bitmap
         private set
@@ -116,8 +113,6 @@ class GameSprites(private val context: Context) {
         vehiclesLeft = vehiclesRight.mapValues { (_, bitmap) ->
             bitmap.transformed { preScale(-1f, 1f) }
         }
-        shortLogs = LogType.entries.associateWith { enlarge(load(it.drawableRes(2f))) }
-        longLogs = LogType.entries.associateWith { enlarge(load(it.drawableRes(3f))) }
         chickens = ChickenSkin.entries.associateWith { skin ->
             val chicken = enlarge(load(skin.topDrawableRes))
             Direction.entries.associateWith { direction ->
@@ -139,6 +134,9 @@ class GameSprites(private val context: Context) {
     private fun prepareMap(art: MapArt, columns: Int) {
         obstacle = enlarge(load(art.obstacle))
         rareObstacle = enlarge(load(art.rareObstacle))
+        shortLogs = LogType.entries.associateWith { enlarge(load(art.log(it).short)) }
+        longLogs = LogType.entries.associateWith { enlarge(load(art.log(it).long)) }
+        floating = art.floating?.let { enlarge(load(it)) }
         val ground = art.groundTiles.map(::load)
         groundRows = List(GROUND_ROWS) { row ->
             val random = Random(row)

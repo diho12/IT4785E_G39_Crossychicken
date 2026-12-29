@@ -91,7 +91,7 @@ Các thành phần đặc trưng của thể loại giúp chơi vô hạn, công
 ### Phạm vi
 
 - [x] **Sinh map theo hàng phía trước**, thu hồi hàng phía sau camera (`ensureLanes`, `lanes.keys.removeAll`); tái lập được bằng `Random(seed)`.
-- [x] **Bản đồ:** Meadow, Desert, Snow (`GameMap`); chỉ khác hình ảnh, khai báo trong `MapArt.kt`, luật chơi giữ nguyên.
+- [x] **Bản đồ:** Meadow, Desert, Snow (`GameMap`); chỉ khác hình ảnh (mặt đất, cây cối, sông và vật nổi như thân cọ, bè sậy, tảng băng), khai báo trong `MapArt.kt`, luật chơi giữ nguyên.
 - [ ] **Object pooling** cho xe, gỗ, hiệu ứng (hiện tạo đối tượng mới khi sinh lane).
 - [x] **Camera**: tự cuộn `cameraRow` sau bước tiến đầu tiên, bám theo `bestRow - 3` và xử lý thua khi tụt khỏi camera (`playerRow < cameraRow - 0.9f`).
 - [~] **Hazard**: đã có gỗ chở gà (`RIVER`), xe (`ROAD`), làn cao tốc có cảnh báo trước (`EXPRESS`), cây cản trên cỏ (`GROUND`); **chưa có** tàu hỏa (cảnh báo trước) và cơ chế đại bàng bắt gà trực quan.

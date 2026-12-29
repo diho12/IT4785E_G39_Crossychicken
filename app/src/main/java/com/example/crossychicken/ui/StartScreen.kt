@@ -47,8 +47,11 @@ import com.example.crossychicken.ui.theme.CrossyChickenTheme
 import com.example.crossychicken.ui.theme.Ink
 
 private val firstRoad = listOf(VehicleType.TANKER, VehicleType.RED_CAR).map(::mover)
-private val river =
-    listOf(Mover(LogType.BARK.drawableRes(3f), 3f), Mover(LogType.MOSSY.drawableRes(2f), 2f))
+private val GameMap.riverMovers
+    get() = listOf(
+        Mover(art.log(LogType.BARK).long, 3f),
+        Mover(art.log(LogType.MOSSY).short, 2f)
+    )
 private val secondRoad =
     listOf(VehicleType.BLUE_CAR, VehicleType.TRUCK, VehicleType.SUV).map(::mover)
 
@@ -102,7 +105,7 @@ fun StartScreen(
         }
 
         LaneStrip(R.drawable.road_1, firstRoad, secondsPerLoop = 9, edgeLines = true)
-        LaneStrip(map.art.water, river, secondsPerLoop = 14, faceLeft = true)
+        LaneStrip(map.art.water, map.riverMovers, secondsPerLoop = 14, faceLeft = true)
         LaneStrip(
             R.drawable.road_1,
             secondRoad,
