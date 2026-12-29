@@ -137,7 +137,8 @@ fun StartScreen(
             Spacer(Modifier.height(dimensionResource(R.dimen.spacing_small)))
             GameButton(
                 text = stringResource(R.string.customize),
-                icon = R.drawable.ic_customize,
+                icon = R.drawable.ic_chicken,
+                secondIcon = R.drawable.ic_map,
                 onClick = onCustomize,
                 modifier = buttonModifier
             )

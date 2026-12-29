@@ -38,7 +38,8 @@ fun GameButton(
     @DrawableRes icon: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    primary: Boolean = false
+    primary: Boolean = false,
+    @DrawableRes secondIcon: Int? = null
 ) {
     val colors = MaterialTheme.colorScheme
     val depth = dimensionResource(R.dimen.button_depth)
@@ -68,11 +69,11 @@ fun GameButton(
             border = BorderStroke(dimensionResource(R.dimen.outline_width), colors.outline),
             interactionSource = interactionSource
         ) {
-            Icon(
-                painter = pixelPainterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(dimensionResource(R.dimen.button_icon_size))
-            )
+            ButtonIcon(icon)
+            if (secondIcon != null) {
+                Spacer(Modifier.width(dimensionResource(R.dimen.spacing_small)))
+                ButtonIcon(secondIcon)
+            }
             Spacer(Modifier.width(dimensionResource(R.dimen.spacing_medium)))
             val style = with(MaterialTheme.typography) { if (primary) titleLarge else titleMedium }
             Text(
@@ -87,6 +88,16 @@ fun GameButton(
             )
         }
     }
+}
+
+/** Only decoration: the text of the button already says what it does. */
+@Composable
+private fun ButtonIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
+    Icon(
+        painter = pixelPainterResource(icon),
+        contentDescription = null,
+        modifier = modifier.size(dimensionResource(R.dimen.button_icon_size))
+    )
 }
 
 @Composable

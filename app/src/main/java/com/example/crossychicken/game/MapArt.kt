@@ -68,8 +68,8 @@ private val snow = MapArt(
     water = R.drawable.water_snow,
     bankTop = R.drawable.bank_top_snow,
     bankBottom = R.drawable.bank_bottom_snow,
-    obstacle = R.drawable.tree_snowy,
-    rareObstacle = R.drawable.pine_snowy
+    obstacle = R.drawable.fir_snowy,
+    rareObstacle = R.drawable.bush_berry
 )
 
 /** The first and the last tile are the calmest ones. */
