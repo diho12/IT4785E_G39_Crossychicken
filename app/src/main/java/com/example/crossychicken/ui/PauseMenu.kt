@@ -1,6 +1,5 @@
 package com.example.crossychicken.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +30,7 @@ import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.ui.components.ChickenPortrait
 import com.example.crossychicken.ui.components.GameButton
 import com.example.crossychicken.ui.components.SoundButton
+import com.example.crossychicken.ui.components.menuOutline
 import com.example.crossychicken.ui.components.pixelPainterResource
 import com.example.crossychicken.ui.theme.CrossyChickenTheme
 import com.example.crossychicken.ui.theme.PauseScrim
@@ -46,7 +46,7 @@ fun PauseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
                 .padding(dimensionResource(R.dimen.spacing_small))
                 .size(dimensionResource(R.dimen.pause_button_size)),
             shape = MaterialTheme.shapes.small,
-            border = outline()
+            border = menuOutline()
         ) {
             Icon(
                 painter = pixelPainterResource(R.drawable.ic_pause),
@@ -86,7 +86,7 @@ fun PauseMenu(
             Surface(
                 modifier = Modifier.widthIn(max = dimensionResource(R.dimen.menu_card_width)),
                 shape = MaterialTheme.shapes.large,
-                border = outline()
+                border = menuOutline()
             ) {
                 Column(
                     modifier = Modifier.padding(dimensionResource(R.dimen.spacing_large)),
@@ -125,10 +125,6 @@ fun PauseMenu(
         }
     }
 }
-
-@Composable
-private fun outline() =
-    BorderStroke(dimensionResource(R.dimen.outline_width), MaterialTheme.colorScheme.outline)
 
 @Preview
 @Composable

@@ -2,9 +2,11 @@ package com.example.crossychicken.ui
 
 import com.example.crossychicken.fake.FakeChickenSkinRepository
 import com.example.crossychicken.fake.FakeCoinRepository
+import com.example.crossychicken.fake.FakeGameMapRepository
 import com.example.crossychicken.fake.FakeHighScoreRepository
 import com.example.crossychicken.fake.FakeSoundSettingsRepository
 import com.example.crossychicken.game.model.ChickenSkin
+import com.example.crossychicken.game.model.GameMap
 import com.example.crossychicken.rules.TestDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -21,7 +23,10 @@ class GameViewModelTest {
     private val soundSettings = FakeSoundSettingsRepository(enabled = true)
     private val chickenSkins = FakeChickenSkinRepository(selected = ChickenSkin.COCOA)
     private val coins = FakeCoinRepository(total = SAVED_COINS)
-    private val viewModel by lazy { GameViewModel(highScores, soundSettings, chickenSkins, coins) }
+    private val maps = FakeGameMapRepository(selected = GameMap.DESERT)
+    private val viewModel by lazy {
+        GameViewModel(highScores, soundSettings, chickenSkins, coins, maps)
+    }
 
     @Test
     fun gameViewModel_Initialization_StartScreenWithSavedValues() = runTest {
@@ -34,7 +39,8 @@ class GameViewModelTest {
                 bestScore = SAVED_BEST,
                 coins = SAVED_COINS,
                 skin = ChickenSkin.COCOA,
-                ownedSkins = setOf(ChickenSkin.CLASSIC, ChickenSkin.COCOA)
+                ownedSkins = setOf(ChickenSkin.CLASSIC, ChickenSkin.COCOA),
+                map = GameMap.DESERT
             ),
             viewModel.uiState.value
         )
@@ -117,6 +123,14 @@ class GameViewModelTest {
 
         assertEquals(SAVED_COINS + 2, viewModel.uiState.value.coins)
         assertEquals(SAVED_COINS + 2, coins.total.value)
+    }
+
+    @Test
+    fun gameViewModel_MapSelected_StateAndSettingUpdated() {
+        viewModel.selectMap(GameMap.SNOW)
+
+        assertEquals(GameMap.SNOW, viewModel.uiState.value.map)
+        assertEquals(GameMap.SNOW, maps.selected.value)
     }
 
     private companion object {

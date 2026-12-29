@@ -29,8 +29,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.example.crossychicken.R
+import com.example.crossychicken.game.art
 import com.example.crossychicken.game.drawableRes
 import com.example.crossychicken.game.model.ChickenSkin
+import com.example.crossychicken.game.model.GameMap
 import com.example.crossychicken.game.model.LogType
 import com.example.crossychicken.game.model.VehicleType
 import com.example.crossychicken.ui.components.ChickenPortrait
@@ -39,7 +41,7 @@ import com.example.crossychicken.ui.components.LaneStrip
 import com.example.crossychicken.ui.components.Mover
 import com.example.crossychicken.ui.components.ScoreBadge
 import com.example.crossychicken.ui.components.SoundButton
-import com.example.crossychicken.ui.components.grassTiles
+import com.example.crossychicken.ui.components.groundTiles
 import com.example.crossychicken.ui.theme.Cream
 import com.example.crossychicken.ui.theme.CrossyChickenTheme
 import com.example.crossychicken.ui.theme.Ink
@@ -59,6 +61,7 @@ fun StartScreen(
     coins: Int,
     soundOn: Boolean,
     skin: ChickenSkin,
+    map: GameMap,
     onToggleSound: () -> Unit,
     onPlay: () -> Unit,
     onCustomize: () -> Unit,
@@ -69,7 +72,7 @@ fun StartScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .grassTiles()
+                .groundTiles(map)
                 .statusBarsPadding()
                 .padding(dimensionResource(R.dimen.spacing_small)),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -99,7 +102,7 @@ fun StartScreen(
         }
 
         LaneStrip(R.drawable.road_1, firstRoad, secondsPerLoop = 9, edgeLines = true)
-        LaneStrip(R.drawable.water, river, secondsPerLoop = 14, faceLeft = true)
+        LaneStrip(map.art.water, river, secondsPerLoop = 14, faceLeft = true)
         LaneStrip(
             R.drawable.road_1,
             secondRoad,
@@ -112,7 +115,7 @@ fun StartScreen(
             modifier = Modifier
                 .weight(1.4f)
                 .fillMaxWidth()
-                .grassTiles()
+                .groundTiles(map)
                 .navigationBarsPadding()
                 .padding(dimensionResource(R.dimen.spacing_medium)),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -173,6 +176,7 @@ private fun StartScreenPreview() {
             coins = 17,
             soundOn = true,
             skin = ChickenSkin.CLASSIC,
+            map = GameMap.MEADOW,
             onToggleSound = {},
             onPlay = {},
             onCustomize = {}
@@ -189,6 +193,7 @@ private fun StartScreenDarkPreview() {
             coins = 17,
             soundOn = false,
             skin = ChickenSkin.GOLDEN,
+            map = GameMap.SNOW,
             onToggleSound = {},
             onPlay = {},
             onCustomize = {}

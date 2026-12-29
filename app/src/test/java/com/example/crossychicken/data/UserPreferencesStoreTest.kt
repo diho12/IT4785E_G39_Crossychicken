@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.example.crossychicken.game.model.ChickenSkin
+import com.example.crossychicken.game.model.GameMap
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -108,6 +109,16 @@ class UserPreferencesStoreTest {
         store.add(2)
 
         assertEquals(3, store.total.first())
+    }
+
+    @Test
+    fun gameMapStore_MapSelected_ChoiceSaved() = runTest {
+        val store = GameMapStore(createDataStore())
+        assertEquals(GameMap.MEADOW, store.selected.first())
+
+        store.select(GameMap.SNOW)
+
+        assertEquals(GameMap.SNOW, store.selected.first())
     }
 
     private fun TestScope.createDataStore(): DataStore<Preferences> =

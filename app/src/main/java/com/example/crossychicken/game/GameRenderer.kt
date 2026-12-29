@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.os.SystemClock
 import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.game.model.ExpressPhase
+import com.example.crossychicken.game.model.GameMap
 import com.example.crossychicken.game.model.Lane
 import com.example.crossychicken.game.model.LaneType
 import kotlin.math.roundToInt
@@ -22,6 +23,8 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
     private val sinkingBounds = RectF()
 
     @Volatile var skin = ChickenSkin.CLASSIC
+
+    @Volatile var map = GameMap.MEADOW
     private var width = 0
     private var height = 0
     private var cell = 0f
@@ -30,9 +33,10 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
         this.width = width
         this.height = height
         cell = width / engine.cols.toFloat()
-        canvas.drawColor(GRASS_COLOR)
+        val map = map // the same one for the whole frame
+        canvas.drawColor(map.art.groundColor)
         if (cell <= 0f) return
-        sprites.prepare(cell, engine.cols)
+        sprites.prepare(cell, engine.cols, map)
 
         val first = engine.cameraRow.toInt() - 1
         val rows = first..first + (height / cell).toInt() + 3
@@ -110,7 +114,7 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
     private fun drawGround(canvas: Canvas, lane: Lane) {
         val top = rowTop(lane.row).toFloat()
         when (lane.type) {
-            LaneType.GROUND -> canvas.drawBitmap(sprites.grassRow(lane.row), 0f, top, null)
+            LaneType.GROUND -> canvas.drawBitmap(sprites.groundRow(lane.row), 0f, top, null)
 
             LaneType.ROAD, LaneType.EXPRESS ->
                 canvas.drawBitmap(sprites.roadRow(lane.row), 0f, top, null)
@@ -139,7 +143,7 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
 
             upperIsRoad -> drawEdgeLine(canvas, y - pixels(2))
 
-            // the banks reach two pixels into the grass on both sides
+            // the banks reach two pixels into the ground on both sides
             lower.type == LaneType.RIVER && upper.type == LaneType.GROUND ->
                 canvas.drawBitmap(sprites.bankTop, 0f, (y - pixels(2)).toFloat(), null)
 
@@ -175,7 +179,7 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
         when (lane.type) {
             LaneType.GROUND -> {
                 for (column in lane.obstacles) {
-                    drawSprite(canvas, sprites.tree(lane.row, column), column.toFloat(), top)
+                    drawSprite(canvas, sprites.obstacle(lane.row, column), column.toFloat(), top)
                 }
                 val coin = sprites.coin(SystemClock.uptimeMillis())
                 for (column in lane.coins) drawSprite(canvas, coin, column.toFloat(), top)
@@ -207,7 +211,6 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
 
         /** Size of the sinking chicken in the first steps of the splash, in cells. */
         val SINKING_SIZES = listOf(1f, 0.8f, 0.55f)
-        val GRASS_COLOR = Color.parseColor("#74A333")
         val LINE_WHITE = Color.parseColor("#F0E8DC")
         val LINE_YELLOW = Color.parseColor("#FFDE82")
     }

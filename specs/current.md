@@ -13,9 +13,9 @@
 | **Cấu hình Android (SDK)** | 4 | 0 | 0 |
 | **Tech Stack** | 4 | 1 | 0 |
 | **MVP (Phase 1)** | 6 | 0 | 0 |
-| **Phase 2** | 1 | 2 | 1 |
+| **Phase 2** | 1 | 3 | 0 |
 
-> **Kết luận ngắn:** Toàn bộ **MVP (Phase 1)** đã xong. Ở **Phase 2**, xu và chọn/mở khoá gà đã xong; âm thanh (thiếu nhạc nền) và animation/độ khó xong một phần; chưa có địa hình mới.
+> **Kết luận ngắn:** Toàn bộ **MVP (Phase 1)** đã xong. Ở **Phase 2**, xu và chọn/mở khoá gà đã xong; âm thanh (thiếu nhạc nền) và animation/độ khó xong một phần; địa hình mới (làn cao tốc, 3 bản đồ) xong một phần.
 
 ---
 
@@ -34,8 +34,8 @@
 | **F05** | `GameViewModel` + `UiState` + Event (UDF) | **Partial** (`[~]`) | `GameViewModel` giữ `StateFlow<GameUiState>` (`screen`, `soundOn`, `bestScore`, `coins`, `skin`, `ownedSkins`) và sở hữu `GameEngine`; `GameViewModelTest` | **Còn lại:** đưa điểm và trạng thái `Game Over` vào `GameUiState`; `GameUiEvent` (hiện UI gọi thẳng hàm của ViewModel). |
 | **F06** | Navigation + Adaptive UI | **Chưa làm** (`[ ]`) | Chuyển màn hình bằng `when (uiState.screen)` trong `CrossyChickenApp` + `BackHandler` | **Vừa (~2–3h):** thêm `NavHost`, routes (Shop/Settings/HighScores), `WindowSizeClass`. |
 | **F07** | Main Menu + Game Over popup | **Improvable** (`[+]`) | `StartScreen` (điểm cao, xu, `Play`, `Customize`, `Sound`), `CustomizeScreen` và `PauseMenu` dùng Compose, có `@Preview` và `strings.xml`; `Game Over` vẽ trên `Canvas` | **Thấp (dưới ~1–1.5h):** chuyển `Game Over` sang `GameOverDialog` Compose. |
-| **F08** | Skin Shop + Theme + Animation | **Improvable** (`[+]`) | 5 chú gà mở khoá bằng xu (Classic miễn phí, Cocoa 50, Midnight 75, Blossom 100, Golden 400), hộp thoại xác nhận, theme pixel sáng/tối, nút lún khi bấm, xe chạy ở màn hình bắt đầu | **Thấp:** hoạt ảnh khi mở khoá, chỉnh giá sau khi chơi thử. |
-| **F09** | Lưu trữ cục bộ (Room + DataStore), coin, skin | **Partial** (`[~]`) | `HighScoreStore`, `SoundSettingsStore`, `CoinStore`, `ChickenSkinStore` lưu qua `DataStore`; mua gà là một giao dịch; dữ liệu `SharedPreferences` cũ được tự động migrate | **Còn lại (~3–5h):** Room (`GameRecord`) và màn hình High Scores. |
+| **F08** | Skin Shop + Theme + Animation | **Improvable** (`[+]`) | 5 chú gà mở khoá bằng xu (Classic miễn phí, Cocoa 50, Midnight 75, Blossom 100, Golden 400), hộp thoại xác nhận, chọn 1 trong 3 bản đồ, theme pixel sáng/tối, nút lún khi bấm, xe chạy ở màn hình bắt đầu | **Thấp:** hoạt ảnh khi mở khoá, chỉnh giá sau khi chơi thử. |
+| **F09** | Lưu trữ cục bộ (Room + DataStore), coin, skin | **Partial** (`[~]`) | `HighScoreStore`, `SoundSettingsStore`, `CoinStore`, `ChickenSkinStore`, `GameMapStore` lưu qua `DataStore`; mua gà là một giao dịch; dữ liệu `SharedPreferences` cũ được tự động migrate | **Còn lại (~3–5h):** Room (`GameRecord`) và màn hình High Scores. |
 | **F10** | Leaderboard online | **Chưa làm** (`[ ]`) | Không có | **Cao (~6–8h):** Retrofit, API, Repository, màn hình Leaderboard. |
 | **F11** | Daily Reward, thông báo, sao lưu | **Chưa làm** (`[ ]`) | Chỉ có `android:allowBackup="true"` mặc định trong `AndroidManifest.xml` | **Vừa (~3–5h):** Daily Reward, `WorkManager`, `NotificationChannel`, `POST_NOTIFICATIONS`. |
 | **F12** | Audio + xử lý lifecycle | **Improvable** (`[+]`) | `SoundManager` (`SoundPool` cho `hop`/`hit`/`splash`/`coin`/`rev`, `release()`; `sound_on` lưu qua `SoundSettingsStore`), `onPause()` tự pause game + dừng `GameThread`, `SurfaceHolder` lifecycle | **Thấp (~1–1.5h):** thêm `AudioFocus` + 1 track nhạc nền loop gắn vào `SoundManager`.<br>**Đầy đủ (~2–4h):** `MediaPlayer`/`ExoPlayer` + slider âm lượng + test lifecycle nâng cao. |
@@ -45,12 +45,12 @@
 
 ## 3. Chi tiết source hiện có
 
-- **Core & Model (`game/`):** [`GameEngine.kt`](../app/src/main/java/com/example/crossychicken/game/GameEngine.kt) và [`game/model/`](../app/src/main/java/com/example/crossychicken/game/model) (`Lane`, `Car`, `VehicleType`, `WoodLog`, `ChickenSkin`).
+- **Core & Model (`game/`):** [`GameEngine.kt`](../app/src/main/java/com/example/crossychicken/game/GameEngine.kt) và [`game/model/`](../app/src/main/java/com/example/crossychicken/game/model) (`Lane`, `Car`, `VehicleType`, `WoodLog`, `ChickenSkin`, `GameMap`).
 - **Render & Input:** [`GameView.kt`](../app/src/main/java/com/example/crossychicken/game/GameView.kt) (luồng game, tap/swipe, điểm, Game Over), [`GameRenderer.kt`](../app/src/main/java/com/example/crossychicken/game/GameRenderer.kt) (vẽ thế giới và hoạt ảnh chết), [`GameSprites.kt`](../app/src/main/java/com/example/crossychicken/game/GameSprites.kt) (nạp sprite).
 - **Activity:** [`MainActivity.kt`](../app/src/main/java/com/example/crossychicken/MainActivity.kt) (nối `GameView` với `GameViewModel`, phím `WASD`/mũi tên, `onPause`/`onResume`).
 - **State & Compose UI (`ui/`):** [`GameViewModel.kt`](../app/src/main/java/com/example/crossychicken/ui/GameViewModel.kt), [`GameUiState.kt`](../app/src/main/java/com/example/crossychicken/ui/GameUiState.kt), [`CrossyChickenApp.kt`](../app/src/main/java/com/example/crossychicken/ui/CrossyChickenApp.kt) (chọn màn hình, `BackHandler`), [`StartScreen.kt`](../app/src/main/java/com/example/crossychicken/ui/StartScreen.kt), [`CustomizeScreen.kt`](../app/src/main/java/com/example/crossychicken/ui/CustomizeScreen.kt), [`PauseMenu.kt`](../app/src/main/java/com/example/crossychicken/ui/PauseMenu.kt), [`components/`](../app/src/main/java/com/example/crossychicken/ui/components), [`theme/`](../app/src/main/java/com/example/crossychicken/ui/theme).
 - **DI:** [`CrossyChickenApplication.kt`](../app/src/main/java/com/example/crossychicken/CrossyChickenApplication.kt), [`AppContainer.kt`](../app/src/main/java/com/example/crossychicken/data/AppContainer.kt).
-- **Data & Audio ([`data/`](../app/src/main/java/com/example/crossychicken/data)):** `HighScoreStore`, `SoundSettingsStore`, `CoinStore`, `ChickenSkinStore`, `UserPreferencesDataStore` (DataStore + migrate dữ liệu cũ), `SoundManager`; `res/raw/{hop,hit,splash,coin,rev}.wav`.
+- **Data & Audio ([`data/`](../app/src/main/java/com/example/crossychicken/data)):** `HighScoreStore`, `SoundSettingsStore`, `CoinStore`, `ChickenSkinStore`, `GameMapStore`, `UserPreferencesDataStore` (DataStore + migrate dữ liệu cũ), `SoundManager`; `res/raw/{hop,hit,splash,coin,rev}.wav`.
 - **Unit test ([`test/`](../app/src/test/java/com/example/crossychicken)):** engine (`game/`), ViewModel (`ui/`), lưu trữ (`data/`), chạy bằng `./gradlew testDebugUnitTest`.
 - **Test trên máy/emulator:** [`DelayBugRegressionTest.kt`](../app/src/androidTest/java/com/example/crossychicken/DelayBugRegressionTest.kt), [`CustomizeScreenTest.kt`](../app/src/androidTest/java/com/example/crossychicken/CustomizeScreenTest.kt).
 - **Bug docs:** `bug/delay/` (3 bug đã fix trong `main`, `touch-action-up-delay` đang Open).

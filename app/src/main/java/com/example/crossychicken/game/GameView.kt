@@ -13,6 +13,7 @@ import androidx.core.content.res.ResourcesCompat
 import com.example.crossychicken.R
 import com.example.crossychicken.data.SoundManager
 import com.example.crossychicken.game.model.ChickenSkin
+import com.example.crossychicken.game.model.GameMap
 import kotlin.math.abs
 
 class GameView(context: Context, private val engine: GameEngine = GameEngine()) :
@@ -125,6 +126,12 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
         get() = renderer.skin
         set(value) {
             renderer.skin = value
+        }
+
+    var map: GameMap
+        get() = renderer.map
+        set(value) {
+            renderer.map = value
         }
 
     fun release() {
@@ -269,12 +276,14 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
         drawLabel(canvas, restart, center, height * 0.62f, cell * 0.45f)
     }
 
-    /** Pixel text with a hard shadow, so it stays readable on any background. */
+    /** Pixel text with an outline one letter pixel wide, so it is readable even on snow. */
     private fun drawLabel(canvas: Canvas, text: String, x: Float, y: Float, size: Float) {
         textPaint.textSize = size
-        val shadow = size / GLYPH_PIXELS
-        textPaint.color = COLOR_TEXT_SHADOW
-        canvas.drawText(text, x + shadow, y + shadow, textPaint)
+        textPaint.style = Paint.Style.STROKE
+        textPaint.strokeWidth = 2 * size / GLYPH_PIXELS
+        textPaint.color = COLOR_TEXT_OUTLINE
+        canvas.drawText(text, x, y, textPaint)
+        textPaint.style = Paint.Style.FILL
         textPaint.color = Color.WHITE
         canvas.drawText(text, x, y, textPaint)
     }
@@ -307,7 +316,7 @@ class GameView(context: Context, private val engine: GameEngine = GameEngine()) 
 
     private companion object {
         val COLOR_GAME_OVER_DIM = Color.argb(150, 0, 0, 0)
-        val COLOR_TEXT_SHADOW = Color.parseColor("#1F1A2B")
+        val COLOR_TEXT_OUTLINE = Color.parseColor("#1F1A2B")
 
         /** Letters in the font are drawn on an 8 x 8 grid. */
         const val GLYPH_PIXELS = 8

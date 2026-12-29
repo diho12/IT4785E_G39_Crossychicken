@@ -40,7 +40,8 @@ class MainActivity : ComponentActivity() {
                     onToggleSound = viewModel::toggleSound,
                     onCustomize = viewModel::customize,
                     onSelectSkin = viewModel::selectSkin,
-                    onBuySkin = viewModel::buySkin
+                    onBuySkin = viewModel::buySkin,
+                    onSelectMap = viewModel::selectMap
                 ) {
                     AndroidView(
                         factory = { gameView },
@@ -50,6 +51,7 @@ class MainActivity : ComponentActivity() {
                             view.coins = uiState.coins
                             view.soundOn = uiState.soundOn
                             view.skin = uiState.skin
+                            view.map = uiState.map
                         }
                     )
                 }

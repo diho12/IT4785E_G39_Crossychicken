@@ -22,9 +22,10 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.imageResource
 import com.example.crossychicken.R
-import com.example.crossychicken.game.GRASS_TILES
 import com.example.crossychicken.game.PIXELS_PER_CELL
 import com.example.crossychicken.game.SPRITE_HEIGHT
+import com.example.crossychicken.game.art
+import com.example.crossychicken.game.model.GameMap
 import com.example.crossychicken.ui.theme.RoadLine
 import kotlin.math.ceil
 import kotlin.random.Random
@@ -81,16 +82,16 @@ fun LaneStrip(
     }
 }
 
-/** The grass of the game world. */
+/** The ground of the game world: grass, sand or snow. */
 @Composable
-fun Modifier.grassTiles(): Modifier {
+fun Modifier.groundTiles(map: GameMap): Modifier {
     val cell = dimensionResource(R.dimen.lane_height)
-    val tiles = GRASS_TILES.map { ImageBitmap.imageResource(it) }
+    val tiles = map.art.groundTiles.map { ImageBitmap.imageResource(it) }
     return drawBehind {
         val side = cell.toPx()
         val pixel = side / PIXELS_PER_CELL
         val columns = ceil(size.width / side).toInt()
-        val random = Random(GRASS_SEED) // the same meadow every time it is drawn
+        val random = Random(GROUND_SEED) // the same ground every time it is drawn
         clipRect {
             for (row in 0 until ceil(size.height / side).toInt()) {
                 for (column in 0 until columns) {
@@ -101,4 +102,4 @@ fun Modifier.grassTiles(): Modifier {
     }
 }
 
-private const val GRASS_SEED = 4
+private const val GROUND_SEED = 4

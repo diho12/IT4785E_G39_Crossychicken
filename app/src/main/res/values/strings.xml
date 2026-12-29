@@ -15,7 +15,11 @@
 
     <!-- Customize -->
     <string name="customize">Customize</string>
-    <string name="choose_chicken">Choose your chicken</string>
+    <string name="tab_chicken">Chicken</string>
+    <string name="tab_map">Map</string>
+    <string name="map_meadow">Meadow</string>
+    <string name="map_desert">Desert</string>
+    <string name="map_snow">Snow</string>
     <string name="skin_classic">Classic</string>
     <string name="skin_cocoa">Cocoa</string>
     <string name="skin_midnight">Midnight</string>

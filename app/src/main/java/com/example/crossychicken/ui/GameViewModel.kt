@@ -9,10 +9,12 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.crossychicken.CrossyChickenApplication
 import com.example.crossychicken.data.ChickenSkinRepository
 import com.example.crossychicken.data.CoinRepository
+import com.example.crossychicken.data.GameMapRepository
 import com.example.crossychicken.data.HighScoreRepository
 import com.example.crossychicken.data.SoundSettingsRepository
 import com.example.crossychicken.game.GameEngine
 import com.example.crossychicken.game.model.ChickenSkin
+import com.example.crossychicken.game.model.GameMap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,7 +26,8 @@ class GameViewModel(
     private val highScoreRepository: HighScoreRepository,
     private val soundSettingsRepository: SoundSettingsRepository,
     private val chickenSkinRepository: ChickenSkinRepository,
-    private val coinRepository: CoinRepository
+    private val coinRepository: CoinRepository,
+    private val gameMapRepository: GameMapRepository
 ) : ViewModel() {
 
     /** Held here so a run survives the activity being recreated. */
@@ -57,6 +60,10 @@ class GameViewModel(
             val skin = chickenSkinRepository.selected.first()
             _uiState.update { it.copy(skin = skin) }
         }
+        viewModelScope.launch {
+            val map = gameMapRepository.selected.first()
+            _uiState.update { it.copy(map = map) }
+        }
     }
 
     fun play() = show(Screen.PLAYING)
@@ -73,6 +80,11 @@ class GameViewModel(
         if (skin !in _uiState.value.ownedSkins) return
         _uiState.update { it.copy(skin = skin) }
         viewModelScope.launch { chickenSkinRepository.select(skin) }
+    }
+
+    fun selectMap(map: GameMap) {
+        _uiState.update { it.copy(map = map) }
+        viewModelScope.launch { gameMapRepository.select(map) }
     }
 
     /** A chicken that was just bought is selected right away. */
@@ -110,7 +122,8 @@ class GameViewModel(
                     container.highScoreRepository,
                     container.soundSettingsRepository,
                     container.chickenSkinRepository,
-                    container.coinRepository
+                    container.coinRepository,
+                    container.gameMapRepository
                 )
             }
         }

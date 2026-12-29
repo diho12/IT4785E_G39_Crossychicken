@@ -8,6 +8,7 @@ interface AppContainer {
     val soundSettingsRepository: SoundSettingsRepository
     val chickenSkinRepository: ChickenSkinRepository
     val coinRepository: CoinRepository
+    val gameMapRepository: GameMapRepository
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -21,4 +22,5 @@ class DefaultAppContainer(context: Context) : AppContainer {
         ChickenSkinStore(dataStore)
     }
     override val coinRepository: CoinRepository by lazy { CoinStore(dataStore) }
+    override val gameMapRepository: GameMapRepository by lazy { GameMapStore(dataStore) }
 }
