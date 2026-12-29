@@ -12,10 +12,10 @@ import org.junit.Test
 class CoinTest {
 
     @Test
-    fun grassSections_Generated_CoinsGrowByOneEveryFiftyPoints() {
+    fun groundSections_Generated_CoinsGrowByOneEveryFiftyPoints() {
         val amounts = mutableSetOf<Int>()
         repeat(MAPS) { seed ->
-            grassSections(engine(seed)).forEach { section ->
+            groundSections(engine(seed)).forEach { section ->
                 val expected = 1 + section.first().row / 50
                 assertEquals(
                     "row ${section.first().row}",
@@ -29,11 +29,11 @@ class CoinTest {
     }
 
     @Test
-    fun coins_Generated_NeverOnTreesOrOutsideGrass() {
+    fun coins_Generated_NeverOnTreesOrOutsideGround() {
         repeat(MAPS) { seed ->
             val engine = engine(seed)
             engine.lanes.values.filter { it.coins.isNotEmpty() }.forEach { lane ->
-                assertEquals(LaneType.GRASS, lane.type)
+                assertEquals(LaneType.GROUND, lane.type)
                 assertTrue(lane.coins.none { it in lane.obstacles })
                 assertTrue(lane.coins.all { it in 0 until engine.cols })
             }
@@ -72,18 +72,18 @@ class CoinTest {
         update(rawDt = 0f, visibleRows = ROWS)
     }
 
-    /** Stretches of grass with a road or river on both sides. */
-    private fun grassSections(engine: GameEngine): List<List<Lane>> {
+    /** Stretches of ground with a road or river on both sides. */
+    private fun groundSections(engine: GameEngine): List<List<Lane>> {
         val sections = mutableListOf<MutableList<Lane>>()
         val lanes = engine.lanes.values.sortedBy { it.row }
         lanes.zipWithNext { below, lane ->
-            if (lane.type == LaneType.GRASS) {
-                if (below.type != LaneType.GRASS) sections += mutableListOf<Lane>()
+            if (lane.type == LaneType.GROUND) {
+                if (below.type != LaneType.GROUND) sections += mutableListOf<Lane>()
                 sections.lastOrNull()?.add(lane)
             }
         }
         // the last section may continue beyond the generated rows
-        return if (lanes.last().type == LaneType.GRASS) sections.dropLast(1) else sections
+        return if (lanes.last().type == LaneType.GROUND) sections.dropLast(1) else sections
     }
 
     private fun mapWithFreePathToCoin(): Triple<GameEngine, Lane, Int> {

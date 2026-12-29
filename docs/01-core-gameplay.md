@@ -15,7 +15,7 @@ Một tầng logic game độc lập với Android, kiểm thử được bằng
 
 ### Phạm vi
 
-- [x] Mô hình lưới: `Lane` (`GRASS`, `ROAD`, `RIVER`, `EXPRESS`), `Car`, `WoodLog`, vị trí gà theo `playerRow` / `playerX` *(chưa có `ROAD_RAIL` / ray tàu)*.
+- [x] Mô hình lưới: `Lane` (`GROUND`, `ROAD`, `RIVER`, `EXPRESS`), `Car`, `WoodLog`, vị trí gà theo `playerRow` / `playerX` *(chưa có `ROAD_RAIL` / ray tàu)*.
 - [x] Di chuyển gà theo ô: tiến, lùi, trái, phải (`Direction`); chặn khi gặp vật cản (cây trên cỏ).
 - [x] Va chạm: `hitByCar()`, đứng trên gỗ `riverKills()`, chết khi rơi nước hoặc tụt sau camera.
 - [x] Tính điểm: `bestRow` = hàng xa nhất đạt được (không cộng lại khi lùi rồi tiến lại).
@@ -93,7 +93,7 @@ Các thành phần đặc trưng của thể loại giúp chơi vô hạn, công
 - [x] **Sinh map theo hàng phía trước**, thu hồi hàng phía sau camera (`ensureLanes`, `lanes.keys.removeAll`); tái lập được bằng `Random(seed)`.
 - [ ] **Object pooling** cho xe, gỗ, hiệu ứng (hiện tạo đối tượng mới khi sinh lane).
 - [x] **Camera**: tự cuộn `cameraRow` sau bước tiến đầu tiên, bám theo `bestRow - 3` và xử lý thua khi tụt khỏi camera (`playerRow < cameraRow - 0.9f`).
-- [~] **Hazard**: đã có gỗ chở gà (`RIVER`), xe (`ROAD`), làn cao tốc có cảnh báo trước (`EXPRESS`), cây cản trên cỏ (`GRASS`); **chưa có** tàu hỏa (cảnh báo trước) và cơ chế đại bàng bắt gà trực quan.
+- [~] **Hazard**: đã có gỗ chở gà (`RIVER`), xe (`ROAD`), làn cao tốc có cảnh báo trước (`EXPRESS`), cây cản trên cỏ (`GROUND`); **chưa có** tàu hỏa (cảnh báo trước) và cơ chế đại bàng bắt gà trực quan.
 - [~] **Độ khó tăng dần**: đã tăng tốc độ cuộn camera theo `bestRow`; **chưa** tăng tốc độ/mật độ xe hay tỉ lệ sông theo điểm.
 - [x] **Coin** xuất hiện ngẫu nhiên trên ô cỏ trống, giữa hai đoạn nguy hiểm: 1 xu mỗi đoạn, thêm 1 xu cho mỗi 50 điểm.
 
@@ -107,10 +107,10 @@ Các thành phần đặc trưng của thể loại giúp chơi vô hạn, công
 
 ### Đối chiếu với app hiện có
 
-- [x] Demo sinh map vô hạn ngẫu nhiên theo block (`grassMin..grassMax` 1–5 hàng cỏ, `hazardMin..hazardMax` 1–3 hàng đường/sông) và dọn làn đã qua.
+- [x] Demo sinh map vô hạn ngẫu nhiên theo block (`groundMin..groundMax` 1–5 hàng cỏ, `hazardMin..hazardMax` 1–3 hàng đường/sông) và dọn làn đã qua.
 - [x] Demo đã có camera cuộn mượt theo `cameraRow` trong `GameEngine.kt`, `GameView` vẽ dựa vào `cameraRow`.
 - [x] Đã có đủ làn cỏ (cây), đường (xe), sông (khúc gỗ); có Coin; chưa có ray tàu.
-- [x] Các số liệu độ khó hiện hard-code trong `GameEngine.kt` (`grassMin/Max`, `hazardMin/Max`, `speed`, `cameraRow`).
+- [x] Các số liệu độ khó hiện hard-code trong `GameEngine.kt` (`groundMin/Max`, `hazardMin/Max`, `speed`, `cameraRow`).
 
 ### Hướng xử lý khi conflict
 
@@ -125,7 +125,7 @@ Các thành phần đặc trưng của thể loại giúp chơi vô hạn, công
 ### Quyết định
 
 - **Ngày xem xét:** 2026-12-15
-- **Hiện trạng demo:** Sinh map vô hạn, camera tự cuộn và 3 loại làn (`GRASS`, `ROAD`, `RIVER`) đã chạy trong [`GameEngine.kt`](../app/src/main/java/com/example/crossychicken/game/GameEngine.kt).
+- **Hiện trạng demo:** Sinh map vô hạn, camera tự cuộn và 3 loại làn (`GROUND`, `ROAD`, `RIVER`) đã chạy trong [`GameEngine.kt`](../app/src/main/java/com/example/crossychicken/game/GameEngine.kt).
 - **Xung đột phát hiện:** Chưa tách `LaneGenerator`/`DifficultyCurve`/`Pool` riêng .
 - **Hướng xử lý:** `[x] Giữ nguyên` (mở rộng dần trên nền `GameEngine` hiện tại).
 - **Lý do:** Logic sinh làn và camera đang hoạt động ổn định, không cần tách module quá sớm gây phức tạp.

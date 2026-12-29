@@ -110,7 +110,7 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
     private fun drawGround(canvas: Canvas, lane: Lane) {
         val top = rowTop(lane.row).toFloat()
         when (lane.type) {
-            LaneType.GRASS -> canvas.drawBitmap(sprites.grassRow(lane.row), 0f, top, null)
+            LaneType.GROUND -> canvas.drawBitmap(sprites.grassRow(lane.row), 0f, top, null)
 
             LaneType.ROAD, LaneType.EXPRESS ->
                 canvas.drawBitmap(sprites.roadRow(lane.row), 0f, top, null)
@@ -140,10 +140,10 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
             upperIsRoad -> drawEdgeLine(canvas, y - pixels(2))
 
             // the banks reach two pixels into the grass on both sides
-            lower.type == LaneType.RIVER && upper.type == LaneType.GRASS ->
+            lower.type == LaneType.RIVER && upper.type == LaneType.GROUND ->
                 canvas.drawBitmap(sprites.bankTop, 0f, (y - pixels(2)).toFloat(), null)
 
-            lower.type == LaneType.GRASS && upper.type == LaneType.RIVER ->
+            lower.type == LaneType.GROUND && upper.type == LaneType.RIVER ->
                 canvas.drawBitmap(sprites.bankBottom, 0f, (y - pixels(3)).toFloat(), null)
         }
     }
@@ -173,7 +173,7 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
         val top = rowTop(lane.row)
         val middle = top + (cell * (1f - SPRITE_HEIGHT) / 2f).roundToInt()
         when (lane.type) {
-            LaneType.GRASS -> {
+            LaneType.GROUND -> {
                 for (column in lane.obstacles) {
                     drawSprite(canvas, sprites.tree(lane.row, column), column.toFloat(), top)
                 }

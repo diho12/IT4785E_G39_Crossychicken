@@ -55,7 +55,7 @@ class GameEngine(private val random: Random = Random.Default) {
     private val span = cols + 4f // movers live in x range [-3, cols+1)
     private val inputQueue = ConcurrentLinkedQueue<Direction>()
     private var generatedUpTo = -1
-    private var runType = LaneType.GRASS
+    private var runType = LaneType.GROUND
     private var runLeft = 0
     private var prevRowHadObstacles = false
 
@@ -77,7 +77,7 @@ class GameEngine(private val random: Random = Random.Default) {
         prevRowHadObstacles = false
         _lanes.clear()
         generatedUpTo = -1
-        runType = LaneType.GRASS
+        runType = LaneType.GROUND
         runLeft = 0
         cameraRow = 0f
         playerRow = 0
@@ -91,22 +91,22 @@ class GameEngine(private val random: Random = Random.Default) {
 
     // ---------- lane generation ----------
 
-    private val grassMin = 1
-    private val grassMax = 5
+    private val groundMin = 1
+    private val groundMax = 5
     private val hazardMin = 1
     private val hazardMax = 3
 
     private fun nextType(row: Int): LaneType {
-        if (row <= LAST_START_ROW) return LaneType.GRASS // safe start area
+        if (row <= LAST_START_ROW) return LaneType.GROUND // safe start area
 
         if (runLeft <= 0) {
-            runType = if (runType == LaneType.GRASS) {
+            runType = if (runType == LaneType.GROUND) {
                 if (random.nextBoolean()) LaneType.ROAD else LaneType.RIVER
             } else {
-                LaneType.GRASS
+                LaneType.GROUND
             }
-            runLeft = if (runType == LaneType.GRASS) {
-                random.nextInt(grassMin, grassMax + 1) // inclusive of grassMax
+            runLeft = if (runType == LaneType.GROUND) {
+                random.nextInt(groundMin, groundMax + 1) // inclusive of groundMax
             } else {
                 random.nextInt(hazardMin, hazardMax + 1)
             }
@@ -150,7 +150,7 @@ class GameEngine(private val random: Random = Random.Default) {
                 Lane(row, type, speed, logs = logs, loop = span)
             }
 
-            LaneType.GRASS -> {
+            LaneType.GROUND -> {
                 var obstacles = emptySet<Int>()
                 if (row > LAST_START_ROW && !prevRowHadObstacles && random.nextFloat() < 0.6f) {
                     val count = random.nextInt(1, 5) // 1..4 trees
@@ -164,11 +164,11 @@ class GameEngine(private val random: Random = Random.Default) {
 
     /**
      * Some roads start with an express lane. It looks like any other road until the warning,
-     * and it always comes after grass, so the chicken has a safe place to wait.
+     * and it always comes after safe ground, so the chicken has a safe place to wait.
      */
     private fun roadOrExpress(row: Int, type: LaneType): LaneType {
-        val afterGrass = lanes[row - 1]?.type == LaneType.GRASS
-        val isExpress = type == LaneType.ROAD && afterGrass && random.nextFloat() < EXPRESS_CHANCE
+        val afterGround = lanes[row - 1]?.type == LaneType.GROUND
+        val isExpress = type == LaneType.ROAD && afterGround && random.nextFloat() < EXPRESS_CHANCE
         return if (isExpress) LaneType.EXPRESS else type
     }
 
@@ -192,14 +192,14 @@ class GameEngine(private val random: Random = Random.Default) {
     }
 
     /**
-     * Spreads coins over the empty blocks of the grass section that ends at [lastRow].
+     * Spreads coins over the empty blocks of the ground section that ends at [lastRow].
      * Sections are at most as long as the rows generated ahead of the screen, so the
-     * coins are always in place before the player can see the grass.
+     * coins are always in place before the player can see them.
      */
     private fun placeCoins(lastRow: Int) {
         val section = generateSequence(lastRow) { it - 1 }
             .map { lanes[it] }
-            .takeWhile { it?.type == LaneType.GRASS }
+            .takeWhile { it?.type == LaneType.GROUND }
             .filterNotNull()
             .toList()
         val emptyBlocks = section.flatMap { lane ->
@@ -228,7 +228,7 @@ class GameEngine(private val random: Random = Random.Default) {
         while (generatedUpTo < untilRow) {
             generatedUpTo++
             _lanes[generatedUpTo] = createLane(generatedUpTo)
-            val sectionEnds = runType == LaneType.GRASS && runLeft == 0
+            val sectionEnds = runType == LaneType.GROUND && runLeft == 0
             if (generatedUpTo > LAST_START_ROW && sectionEnds) placeCoins(generatedUpTo)
         }
     }
@@ -293,7 +293,7 @@ class GameEngine(private val random: Random = Random.Default) {
 
                 LaneType.EXPRESS -> lane.express?.let { moveExpress(it, lane, dt) }
 
-                LaneType.GRASS -> {}
+                LaneType.GROUND -> {}
             }
         }
     }
