@@ -51,9 +51,10 @@ class GameViewModel(
             }
         }
         viewModelScope.launch {
-            // read once: from here on toggleSound() is the only thing that changes it
+            // read once: from here on only toggleSound() and toggleMusic() change them
             val soundOn = soundSettingsRepository.enabled.first()
-            _uiState.update { it.copy(soundOn = soundOn) }
+            val musicOn = soundSettingsRepository.musicEnabled.first()
+            _uiState.update { it.copy(soundOn = soundOn, musicOn = musicOn) }
         }
         viewModelScope.launch {
             // read once as well: afterwards only selectSkin() and buySkin() change it
@@ -98,6 +99,12 @@ class GameViewModel(
         val soundOn = !_uiState.value.soundOn
         _uiState.update { it.copy(soundOn = soundOn) }
         viewModelScope.launch { soundSettingsRepository.setEnabled(soundOn) }
+    }
+
+    fun toggleMusic() {
+        val musicOn = !_uiState.value.musicOn
+        _uiState.update { it.copy(musicOn = musicOn) }
+        viewModelScope.launch { soundSettingsRepository.setMusicEnabled(musicOn) }
     }
 
     /** Called from the game thread when a run ends. */

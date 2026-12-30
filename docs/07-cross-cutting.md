@@ -6,8 +6,8 @@ Các mục không thuộc một màn hình cụ thể nhưng ảnh hưởng toà
 
 ## F12 – Audio + xử lý lifecycle
 
-- [+] **Trạng thái:** Improvable *(đã có `SoundPool` SFX (nhảy, va chạm, rơi nước, nhặt xu, rồ ga), nút Sound On/Off, `onPause`/`SurfaceHolder` lifecycle; có thể nâng cấp thêm)*  |  **Conflict:** 🟡  |  **Phụ thuộc:** F03
-- **Cost nâng cấp:** **Thấp (~1–1.5 giờ)** để bổ sung `AudioFocus` và 1 track nhạc nền loop gắn vào `SoundManager` hiện tại *(thấp hơn mức ~2–4 giờ nếu tách `AudioManager` + `ExoPlayer` + slider âm lượng riêng)*.
+- [+] **Trạng thái:** Improvable *(đã có `SoundPool` SFX (nhảy, va chạm, rơi nước, nhặt xu, rồ ga), 2 bản nhạc nền loop (`MusicPlayer`), `AudioFocus`, `SettingsDialog` bật/tắt nhạc và hiệu ứng, `onPause`/`SurfaceHolder` lifecycle; có thể nâng cấp thêm)*  |  **Conflict:** 🟡  |  **Phụ thuộc:** F03
+- **Cost nâng cấp:** **Thấp (~1 giờ)** để thêm slider âm lượng cho nhạc và hiệu ứng.
 
 ### Mục tiêu
 
@@ -32,7 +32,8 @@ Game phản ứng đúng khi người dùng bấm Home, có cuộc gọi, xoay m
 - [ ] Observer lifecycle (`LifecycleEventObserver` hoặc `LifecycleResumeEffect`) gửi `GameUiEvent.Pause`.
 - [ ] `AudioManager` wrapper trong `platform/` (không rải `SoundPool` khắp code).
 - [ ] Bắt `GameEvent` để phát đúng âm thanh (ví dụ `ChickenDied` → âm chết).
-- [ ] Nút âm thanh trong Settings và HUD.
+- [x] Nút nhạc và âm thanh trong `SettingsDialog`, mở từ màn hình bắt đầu và menu pause.
+- [x] Nhạc nền: `GameUiState.musicTrack` chọn bản nhạc theo màn hình, `MusicPlayer` phát bằng `MediaPlayer`; im lặng khi pause, khi rời app và khi mất audio focus.
 - [ ] Test thủ công: Home, cuộc gọi, xoay màn hình, "Don't keep activities", kill process rồi mở lại.
 
 ### Đối chiếu với app hiện có

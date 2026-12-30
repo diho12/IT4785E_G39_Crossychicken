@@ -40,7 +40,6 @@ import com.example.crossychicken.ui.components.GameButton
 import com.example.crossychicken.ui.components.LaneStrip
 import com.example.crossychicken.ui.components.Mover
 import com.example.crossychicken.ui.components.ScoreBadge
-import com.example.crossychicken.ui.components.SoundButton
 import com.example.crossychicken.ui.components.groundTiles
 import com.example.crossychicken.ui.theme.Cream
 import com.example.crossychicken.ui.theme.CrossyChickenTheme
@@ -62,12 +61,11 @@ private fun mover(type: VehicleType) = Mover(type.drawableRes, type.length)
 fun StartScreen(
     best: Int,
     coins: Int,
-    soundOn: Boolean,
     skin: ChickenSkin,
     map: GameMap,
-    onToggleSound: () -> Unit,
     onPlay: () -> Unit,
     onCustomize: () -> Unit,
+    onSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxSize()) {
@@ -146,7 +144,12 @@ fun StartScreen(
                 modifier = buttonModifier
             )
             Spacer(Modifier.height(dimensionResource(R.dimen.spacing_small)))
-            SoundButton(soundOn, onToggleSound, buttonModifier)
+            GameButton(
+                text = stringResource(R.string.settings),
+                icon = R.drawable.ic_settings,
+                onClick = onSettings,
+                modifier = buttonModifier
+            )
         }
     }
 }
@@ -178,12 +181,11 @@ private fun StartScreenPreview() {
         StartScreen(
             best = 42,
             coins = 17,
-            soundOn = true,
             skin = ChickenSkin.CLASSIC,
             map = GameMap.MEADOW,
-            onToggleSound = {},
             onPlay = {},
-            onCustomize = {}
+            onCustomize = {},
+            onSettings = {}
         )
     }
 }
@@ -195,12 +197,11 @@ private fun StartScreenDarkPreview() {
         StartScreen(
             best = 42,
             coins = 17,
-            soundOn = false,
             skin = ChickenSkin.GOLDEN,
             map = GameMap.SNOW,
-            onToggleSound = {},
             onPlay = {},
-            onCustomize = {}
+            onCustomize = {},
+            onSettings = {}
         )
     }
 }

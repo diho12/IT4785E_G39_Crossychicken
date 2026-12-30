@@ -29,7 +29,6 @@ import com.example.crossychicken.R
 import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.ui.components.ChickenPortrait
 import com.example.crossychicken.ui.components.GameButton
-import com.example.crossychicken.ui.components.SoundButton
 import com.example.crossychicken.ui.components.menuOutline
 import com.example.crossychicken.ui.components.pixelPainterResource
 import com.example.crossychicken.ui.theme.CrossyChickenTheme
@@ -59,11 +58,10 @@ fun PauseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 @Composable
 fun PauseMenu(
-    soundOn: Boolean,
     skin: ChickenSkin,
-    onToggleSound: () -> Unit,
     onResume: () -> Unit,
     onRestart: () -> Unit,
+    onSettings: () -> Unit,
     onMainMenu: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -113,7 +111,12 @@ fun PauseMenu(
                         onClick = onRestart,
                         modifier = fullWidth
                     )
-                    SoundButton(soundOn, onToggleSound, fullWidth)
+                    GameButton(
+                        text = stringResource(R.string.settings),
+                        icon = R.drawable.ic_settings,
+                        onClick = onSettings,
+                        modifier = fullWidth
+                    )
                     GameButton(
                         text = stringResource(R.string.main_menu),
                         icon = R.drawable.ic_home,
@@ -139,11 +142,10 @@ private fun PauseButtonPreview() {
 private fun PauseMenuPreview() {
     CrossyChickenTheme(darkTheme = false) {
         PauseMenu(
-            soundOn = true,
             skin = ChickenSkin.CLASSIC,
-            onToggleSound = {},
             onResume = {},
             onRestart = {},
+            onSettings = {},
             onMainMenu = {}
         )
     }
@@ -154,11 +156,10 @@ private fun PauseMenuPreview() {
 private fun PauseMenuDarkPreview() {
     CrossyChickenTheme(darkTheme = true) {
         PauseMenu(
-            soundOn = false,
             skin = ChickenSkin.GOLDEN,
-            onToggleSound = {},
             onResume = {},
             onRestart = {},
+            onSettings = {},
             onMainMenu = {}
         )
     }

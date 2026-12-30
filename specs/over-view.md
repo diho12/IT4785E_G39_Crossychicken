@@ -20,7 +20,7 @@
 | **Game Rendering & Loop** | Custom `SurfaceView` + Android `Canvas` | Done | `GameView` chạy vòng lặp ~60fps, vẽ trực tiếp lên `Canvas`. |
 | **UI (Menu, HUD, Dialog)** | **Jetpack Compose** *(hoặc XML đơn giản)* | Partial | `StartScreen`, `CustomizeScreen`, nút Pause & `PauseMenu` dùng Compose; HUD điểm & `Game Over` hiện vẽ trên `Canvas` của `GameView`. |
 | **Lưu trữ dữ liệu** | `SharedPreferences` (hoặc DataStore) | Done | Điểm cao, âm thanh, xu và gà đã mở lưu qua `DataStore` (tự migrate từ `SharedPreferences`). |
-| **Âm thanh** | `SoundPool` | Done | `SoundManager` dùng `SoundPool` cho SFX (`hop.wav`, `hit.wav`, `splash.wav`, `coin.wav`, `rev.wav`). |
+| **Âm thanh** | `SoundPool`, `MediaPlayer` | Done | `SoundManager` dùng `SoundPool` cho SFX (`hop.wav`, `hit.wav`, `splash.wav`, `coin.wav`, `rev.wav`); `MusicPlayer` dùng `MediaPlayer` cho nhạc nền (`music_menu.ogg`, `music_game.ogg`). |
 | **Kiến trúc** | Single-Activity + State đơn giản | Done | `MainActivity` + `GameViewModel` (`StateFlow<GameUiState>`); `GameEngine`, `GameView`, `ui/` và `data/` tách riêng. |
 
 ---
@@ -36,7 +36,7 @@
 - [x] UI tối giản: Màn hình **Start**, **HUD** (điểm hiện tại), màn hình **Game Over** (chơi lại) *(có thêm màn hình Pause)*.
 
 ### Phase 2 (Mở rộng & Hoàn thiện)
-- [ ] **[Partial]** Âm thanh (SFX nhảy, va chạm, nhạc nền) + nút bật/tắt âm thanh *(đã có SFX `hop`/`hit`/`splash`/`coin`/`rev` và nút Sound On/Off; chưa có nhạc nền)*.
+- [x] Âm thanh (SFX nhảy, va chạm, nhạc nền) + nút bật/tắt nhạc và âm thanh trong Settings.
 - [x] Thu thập xu (Coins) và hệ thống chọn/mở khóa skin nhân vật *(5 chú gà)*.
 - [ ] **[Partial]** Thêm loại địa hình & chướng ngại vật mới (đường ray tàu hỏa, hiệu ứng thời tiết/ngày-đêm) *(đã có làn cao tốc và bản đồ sa mạc, tuyết; chưa có tàu hỏa, thời tiết)*.
 - [ ] **[Partial]** Cải thiện animation (hiệu ứng nhảy, va chạm) và tối ưu độ khó theo điểm số *(camera tự cuộn có tăng tốc theo `bestRow`; đã có animation khi chết và xu quay; chưa có animation nhảy, chưa scale tốc độ xe/mật độ vật cản theo điểm)*.

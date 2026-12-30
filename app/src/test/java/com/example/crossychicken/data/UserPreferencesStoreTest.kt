@@ -112,6 +112,17 @@ class UserPreferencesStoreTest {
     }
 
     @Test
+    fun soundSettingsStore_MusicTurnedOff_OnlyMusicSaved() = runTest {
+        val store = SoundSettingsStore(createDataStore())
+        assertTrue(store.musicEnabled.first())
+
+        store.setMusicEnabled(false)
+
+        assertFalse(store.musicEnabled.first())
+        assertTrue(store.enabled.first())
+    }
+
+    @Test
     fun gameMapStore_MapSelected_ChoiceSaved() = runTest {
         val store = GameMapStore(createDataStore())
         assertEquals(GameMap.MEADOW, store.selected.first())
