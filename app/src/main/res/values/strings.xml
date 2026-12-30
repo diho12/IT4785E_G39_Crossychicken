@@ -5,6 +5,9 @@
     <string name="play">Play</string>
     <string name="best_score">Best: %1$d</string>
     <string name="coins">Coins</string>
+    <string name="settings">Settings</string>
+    <string name="music_on">Music: On</string>
+    <string name="music_off">Music: Off</string>
     <string name="sound_on">Sound: On</string>
     <string name="sound_off">Sound: Off</string>
     <string name="paused">Paused</string>

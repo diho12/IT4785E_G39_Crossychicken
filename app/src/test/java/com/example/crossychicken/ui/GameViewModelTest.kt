@@ -36,6 +36,7 @@ class GameViewModelTest {
             GameUiState(
                 screen = Screen.START,
                 soundOn = false,
+                musicOn = true,
                 bestScore = SAVED_BEST,
                 coins = SAVED_COINS,
                 skin = ChickenSkin.COCOA,
@@ -123,6 +124,15 @@ class GameViewModelTest {
 
         assertEquals(SAVED_COINS + 2, viewModel.uiState.value.coins)
         assertEquals(SAVED_COINS + 2, coins.total.value)
+    }
+
+    @Test
+    fun gameViewModel_MusicTurnedOff_SavedWithoutChangingSound() {
+        viewModel.toggleMusic()
+
+        assertFalse(viewModel.uiState.value.musicOn)
+        assertFalse(soundSettings.musicEnabled.value)
+        assertTrue(soundSettings.enabled.value)
     }
 
     @Test

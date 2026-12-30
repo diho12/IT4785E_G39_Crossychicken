@@ -13,11 +13,20 @@ class SoundSettingsStore(private val dataStore: DataStore<Preferences>) : SoundS
         .map { preferences -> preferences[SOUND_ON] ?: true }
         .distinctUntilChanged()
 
+    override val musicEnabled: Flow<Boolean> = dataStore.safeData
+        .map { preferences -> preferences[MUSIC_ON] ?: true }
+        .distinctUntilChanged()
+
     override suspend fun setEnabled(enabled: Boolean) {
         dataStore.safeEdit { preferences -> preferences[SOUND_ON] = enabled }
     }
 
+    override suspend fun setMusicEnabled(enabled: Boolean) {
+        dataStore.safeEdit { preferences -> preferences[MUSIC_ON] = enabled }
+    }
+
     private companion object {
         val SOUND_ON = booleanPreferencesKey("sound_on")
+        val MUSIC_ON = booleanPreferencesKey("music_on")
     }
 }

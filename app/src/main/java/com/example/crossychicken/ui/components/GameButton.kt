@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -97,15 +96,5 @@ private fun ButtonIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
         painter = pixelPainterResource(icon),
         contentDescription = null,
         modifier = modifier.size(dimensionResource(R.dimen.button_icon_size))
-    )
-}
-
-@Composable
-fun SoundButton(soundOn: Boolean, onToggleSound: () -> Unit, modifier: Modifier = Modifier) {
-    GameButton(
-        text = stringResource(if (soundOn) R.string.sound_on else R.string.sound_off),
-        icon = if (soundOn) R.drawable.ic_sound_on else R.drawable.ic_sound_off,
-        onClick = onToggleSound,
-        modifier = modifier
     )
 }

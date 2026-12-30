@@ -4,6 +4,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.game.model.GameMap
@@ -18,6 +22,7 @@ fun CrossyChickenApp(
     onResume: () -> Unit,
     onMainMenu: () -> Unit,
     onToggleSound: () -> Unit,
+    onToggleMusic: () -> Unit,
     onCustomize: () -> Unit,
     onSelectSkin: (ChickenSkin) -> Unit,
     onBuySkin: (ChickenSkin) -> Unit,
@@ -26,6 +31,7 @@ fun CrossyChickenApp(
     game: @Composable () -> Unit
 ) {
     val flash = rememberWhiteFlash()
+    var showSettings by rememberSaveable { mutableStateOf(false) }
 
     BackHandler(enabled = uiState.screen != Screen.START) {
         when (uiState.screen) {
@@ -42,12 +48,11 @@ fun CrossyChickenApp(
             Screen.START -> StartScreen(
                 best = uiState.bestScore,
                 coins = uiState.coins,
-                soundOn = uiState.soundOn,
                 skin = uiState.skin,
                 map = uiState.map,
-                onToggleSound = onToggleSound,
                 onPlay = { flash.cover(onPlay) },
-                onCustomize = onCustomize
+                onCustomize = onCustomize,
+                onSettings = { showSettings = true }
             )
 
             Screen.CUSTOMIZE -> CustomizeScreen(
@@ -64,13 +69,22 @@ fun CrossyChickenApp(
             Screen.PLAYING -> PauseButton(onClick = onPause)
 
             Screen.PAUSED -> PauseMenu(
-                soundOn = uiState.soundOn,
                 skin = uiState.skin,
-                onToggleSound = onToggleSound,
                 onResume = onResume,
                 onRestart = onPlay,
+                onSettings = { showSettings = true },
                 onMainMenu = { flash.cover(onMainMenu) }
             )
         }
+    }
+
+    if (showSettings) {
+        SettingsDialog(
+            musicOn = uiState.musicOn,
+            soundOn = uiState.soundOn,
+            onToggleMusic = onToggleMusic,
+            onToggleSound = onToggleSound,
+            onDismiss = { showSettings = false }
+        )
     }
 }

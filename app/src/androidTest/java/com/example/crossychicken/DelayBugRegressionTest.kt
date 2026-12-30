@@ -33,6 +33,7 @@ class DelayBugRegressionTest {
     fun startScreen_buttonsAndPauseTransition_respondPromptly() {
         composeRule.onNodeWithText("Crossy2D").assertIsDisplayed()
 
+        composeRule.onNodeWithText("Settings").performClick()
         val initialSoundOn = composeRule
             .onAllNodesWithText("Sound: On")
             .fetchSemanticsNodes()
@@ -43,6 +44,7 @@ class DelayBugRegressionTest {
         composeRule.onNodeWithText(currentLabel).performClick()
         composeRule.onNodeWithText(toggledLabel).assertIsDisplayed()
         composeRule.onNodeWithText(toggledLabel).performClick()
+        composeRule.onNodeWithText("Done").performClick()
 
         composeRule.onNodeWithText("Play").performClick()
         composeRule.onNodeWithContentDescription("Pause").assertIsDisplayed()

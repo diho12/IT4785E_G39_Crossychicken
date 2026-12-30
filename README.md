@@ -26,6 +26,7 @@
 - **Chọn nhân vật:** 5 chú gà, mở khóa bằng xu nhặt được, trong đó có chú gà vàng.
 - **Nhặt xu:** Xu xuất hiện ngẫu nhiên trên các ô cỏ trống; cứ mỗi 50 điểm, mỗi đoạn cỏ có thêm 1 xu.
 - **Lưu điểm cao (High Score):** Tự động lưu kỷ lục cá nhân ngay trên thiết bị.
+- **Nhạc nền & cài đặt:** Hai bản nhạc riêng cho menu và lúc chơi; bật/tắt nhạc và hiệu ứng âm thanh trong Settings.
 - **Giao diện pixel 8-bit:** Gọn nhẹ, vào game nhanh, tập trung hoàn toàn vào trải nghiệm chơi.
 
 ---
@@ -36,7 +37,7 @@
 - **Android:** `minSdk 24` (Android 7.0+) · `targetSdk 37` · Portrait
 - **Game & Đồ họa 2D:** Custom `SurfaceView` + Android `Canvas`
 - **Giao diện (UI):** Jetpack Compose
-- **Lưu trữ & Âm thanh:** `DataStore` · `SoundPool`
+- **Lưu trữ & Âm thanh:** `DataStore` · `SoundPool` · `MediaPlayer`
 
 ---
 

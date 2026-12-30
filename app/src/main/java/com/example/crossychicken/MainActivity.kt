@@ -6,10 +6,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.crossychicken.data.MusicPlayer
 import com.example.crossychicken.game.Direction
 import com.example.crossychicken.game.GameView
 import com.example.crossychicken.ui.CrossyChickenApp
@@ -21,15 +23,18 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: GameViewModel by viewModels { GameViewModel.Factory }
     private lateinit var gameView: GameView
+    private lateinit var musicPlayer: MusicPlayer
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         gameView = GameView(this, viewModel.engine)
         gameView.onGameOver = viewModel::saveScore
         gameView.onCoinCollected = viewModel::collectCoin
+        musicPlayer = MusicPlayer(this)
 
         setContent {
             val uiState by viewModel.uiState.collectAsState()
+            LaunchedEffect(uiState.musicTrack) { musicPlayer.track = uiState.musicTrack }
             CrossyChickenTheme {
                 CrossyChickenApp(
                     uiState = uiState,
@@ -38,6 +43,7 @@ class MainActivity : ComponentActivity() {
                     onResume = ::resumeGame,
                     onMainMenu = ::toMenu,
                     onToggleSound = viewModel::toggleSound,
+                    onToggleMusic = viewModel::toggleMusic,
                     onCustomize = viewModel::customize,
                     onSelectSkin = viewModel::selectSkin,
                     onBuySkin = viewModel::buySkin,
@@ -84,6 +90,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         gameView.release()
+        musicPlayer.release()
     }
 
     // ---------- keyboard (WASD / arrows) ----------
@@ -108,10 +115,12 @@ class MainActivity : ComponentActivity() {
         super.onPause()
         if (viewModel.uiState.value.screen == Screen.PLAYING) pauseGame()
         gameView.pause()
+        musicPlayer.pause()
     }
 
     override fun onResume() {
         super.onResume()
         gameView.resume()
+        musicPlayer.resume()
     }
 }
