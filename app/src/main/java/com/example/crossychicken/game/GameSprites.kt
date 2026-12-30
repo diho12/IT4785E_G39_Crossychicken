@@ -10,6 +10,7 @@ import android.graphics.Rect
 import androidx.annotation.DrawableRes
 import com.example.crossychicken.R
 import com.example.crossychicken.game.model.ChickenSkin
+import com.example.crossychicken.game.model.GameMap
 import com.example.crossychicken.game.model.LogType
 import com.example.crossychicken.game.model.VehicleType
 import kotlin.math.ceil
@@ -34,13 +35,6 @@ val VehicleType.drawableRes: Int
         VehicleType.MUSCLE_CAR -> R.drawable.vehicle_muscle_car
     }
 
-/** Logs are two or three cells long; each length has its own picture, so pixels stay square. */
-@DrawableRes
-fun LogType.drawableRes(length: Float): Int = when (this) {
-    LogType.BARK -> if (length > 2f) R.drawable.log_bark_long else R.drawable.log_bark_short
-    LogType.MOSSY -> if (length > 2f) R.drawable.log_mossy_long else R.drawable.log_mossy_short
-}
-
 @get:DrawableRes
 val ChickenSkin.topDrawableRes: Int
     get() = when (this) {
@@ -61,22 +55,11 @@ val ChickenSkin.featherColor: Int
         ChickenSkin.GOLDEN -> Color.parseColor("#FFCD46")
     }
 
-/** Plain grass comes up more often than the tufts. */
-val GRASS_TILES = listOf(
-    R.drawable.grass_1,
-    R.drawable.grass_1,
-    R.drawable.grass_1,
-    R.drawable.grass_2,
-    R.drawable.grass_3,
-    R.drawable.grass_4,
-    R.drawable.grass_5,
-    R.drawable.grass_5
-)
-
-/** Loads the pixel art and enlarges it once per cell size, with hard pixel edges. */
+/** Loads the pixel art and enlarges it once per cell size and map, with hard pixel edges. */
 class GameSprites(private val context: Context) {
     private var preparedCell = 0f
     private var preparedColumns = 0
+    private var preparedMap: GameMap? = null
 
     private lateinit var vehiclesRight: Map<VehicleType, Bitmap>
     private lateinit var vehiclesLeft: Map<VehicleType, Bitmap>
@@ -84,42 +67,52 @@ class GameSprites(private val context: Context) {
     private lateinit var longLogs: Map<LogType, Bitmap>
     private lateinit var chickens: Map<ChickenSkin, Map<Direction, Bitmap>>
     private lateinit var coins: List<Bitmap>
-    private lateinit var oakTree: Bitmap
+    private lateinit var obstacle: Bitmap
+    private lateinit var rareObstacle: Bitmap
 
     /** The frames of the death animations; one and a half cells wide and high. */
     lateinit var feathers: List<Bitmap>
         private set
     lateinit var splash: List<Bitmap>
         private set
-    private lateinit var pineTree: Bitmap
-    private lateinit var grassRows: List<Bitmap>
+    private lateinit var groundRows: List<Bitmap>
     private lateinit var roadRows: List<Bitmap>
 
     private lateinit var warningLeft: Bitmap
     private lateinit var warningRight: Bitmap
 
+    /** Lily pads or ice that drift between the logs, on the maps that have them. */
+    var floating: Bitmap? = null
+        private set
+
     /** One cell wider than the screen, so it can slide sideways. */
     lateinit var waterRow: Bitmap
         private set
 
-    /** Earth and foam where grass meets the water at the top and bottom of a river. */
+    /** Earth and foam where the ground meets the water at the top and bottom of a river. */
     lateinit var bankTop: Bitmap
         private set
     lateinit var bankBottom: Bitmap
         private set
 
-    /** Cheap to call every frame: only does work when the cell size changes. */
-    fun prepare(cell: Float, columns: Int) {
-        if (cell <= 0f || (cell == preparedCell && columns == preparedColumns)) return
+    /** Cheap to call every frame: only does work when the cell size or the map changes. */
+    fun prepare(cell: Float, columns: Int, map: GameMap) {
+        if (cell <= 0f) return
+        val resized = cell != preparedCell || columns != preparedColumns
+        if (!resized && map == preparedMap) return
         preparedCell = cell
         preparedColumns = columns
+        preparedMap = map
+        if (resized) prepareObjects(columns)
+        prepareMap(map.art, columns)
+    }
 
+    /** Everything that is the same on every map. */
+    private fun prepareObjects(columns: Int) {
         vehiclesRight = VehicleType.entries.associateWith { enlarge(load(it.drawableRes)) }
         vehiclesLeft = vehiclesRight.mapValues { (_, bitmap) ->
             bitmap.transformed { preScale(-1f, 1f) }
         }
-        shortLogs = LogType.entries.associateWith { enlarge(load(it.drawableRes(2f))) }
-        longLogs = LogType.entries.associateWith { enlarge(load(it.drawableRes(3f))) }
         chickens = ChickenSkin.entries.associateWith { skin ->
             val chicken = enlarge(load(skin.topDrawableRes))
             Direction.entries.associateWith { direction ->
@@ -129,14 +122,6 @@ class GameSprites(private val context: Context) {
         coins = COIN_FRAMES.map { enlarge(load(it)) }
         feathers = FEATHER_FRAMES.map { enlarge(load(it)) }
         splash = SPLASH_FRAMES.map { enlarge(load(it)) }
-        oakTree = enlarge(load(R.drawable.tree_oak))
-        pineTree = enlarge(load(R.drawable.tree_pine))
-
-        val grass = GRASS_TILES.map(::load)
-        grassRows = List(GRASS_ROWS) { row ->
-            val random = Random(row)
-            tileRow(columns) { grass.random(random) }
-        }
         val road = load(R.drawable.road_1)
         val crackedRoad = load(R.drawable.road_2)
         roadRows = List(ROAD_ROWS) { row ->
@@ -144,10 +129,23 @@ class GameSprites(private val context: Context) {
         }
         warningLeft = enlarge(load(R.drawable.warning))
         warningRight = warningLeft.transformed { preScale(-1f, 1f) }
-        val water = load(R.drawable.water)
+    }
+
+    private fun prepareMap(art: MapArt, columns: Int) {
+        obstacle = enlarge(load(art.obstacle))
+        rareObstacle = enlarge(load(art.rareObstacle))
+        shortLogs = LogType.entries.associateWith { enlarge(load(art.log(it).short)) }
+        longLogs = LogType.entries.associateWith { enlarge(load(art.log(it).long)) }
+        floating = art.floating?.let { enlarge(load(it)) }
+        val ground = art.groundTiles.map(::load)
+        groundRows = List(GROUND_ROWS) { row ->
+            val random = Random(row)
+            tileRow(columns) { ground.random(random) }
+        }
+        val water = load(art.water)
         waterRow = tileRow(columns + 1) { water }
-        val top = load(R.drawable.bank_top)
-        val bottom = load(R.drawable.bank_bottom)
+        val top = load(art.bankTop)
+        val bottom = load(art.bankBottom)
         bankTop = tileRow(columns) { top }
         bankBottom = tileRow(columns) { bottom }
     }
@@ -167,11 +165,11 @@ class GameSprites(private val context: Context) {
     /** The spinning coin at this moment. */
     fun coin(timeMs: Long): Bitmap = coins[(timeMs / COIN_FRAME_MS).mod(coins.size)]
 
-    /** Every third tree is a pine. */
-    fun tree(row: Int, column: Int): Bitmap =
-        if ((row * 7 + column * 5).mod(3) == 0) pineTree else oakTree
+    /** For example a tree or a cactus; every third one is of the rarer kind. */
+    fun obstacle(row: Int, column: Int): Bitmap =
+        if ((row * 7 + column * 5).mod(3) == 0) rareObstacle else obstacle
 
-    fun grassRow(row: Int): Bitmap = grassRows[row.mod(GRASS_ROWS)]
+    fun groundRow(row: Int): Bitmap = groundRows[row.mod(GROUND_ROWS)]
 
     fun roadRow(row: Int): Bitmap = roadRows[row.mod(ROAD_ROWS)]
 
@@ -212,7 +210,7 @@ class GameSprites(private val context: Context) {
         Bitmap.createBitmap(this, 0, 0, width, height, Matrix().apply(change), false)
 
     private companion object {
-        const val GRASS_ROWS = 7
+        const val GROUND_ROWS = 7
         const val ROAD_ROWS = 3
         const val COIN_FRAME_MS = 140L
         val FEATHER_FRAMES =

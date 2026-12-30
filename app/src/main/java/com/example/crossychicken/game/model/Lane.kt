@@ -1,8 +1,8 @@
 package com.example.crossychicken.game.model
 
-enum class LaneType { GRASS, ROAD, RIVER, EXPRESS }
+enum class LaneType { GROUND, ROAD, RIVER, EXPRESS }
 
-/** speed is in cells/second; negative = moving left. Road lanes have cars, river lanes have logs, grass lanes can have obstacles (blocked columns). */
+/** speed is in cells/second; negative = moving left. Road lanes have cars, river lanes have logs, ground lanes can have obstacles (blocked columns). */
 class Lane(
     val row: Int,
     val type: LaneType,
@@ -19,7 +19,7 @@ class Lane(
     val vehicles: List<Car>
         get() = if (express?.phase == ExpressPhase.PASSING) listOf(express.car) else cars
 
-    /** Columns with a coin; only on grass, and never on an obstacle. */
+    /** Columns with a coin; only on the ground, and never on an obstacle. */
     var coins: Set<Int> = emptySet()
         internal set
 }

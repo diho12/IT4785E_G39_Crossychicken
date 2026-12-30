@@ -3,6 +3,7 @@ https://pixel-boy.itch.io/ninja-adventure-asset-pack
 License: Creative Commons Zero (CC0 1.0), credit is optional
 https://creativecommons.org/publicdomain/zero/1.0/
 
-Used for the ground: grass_1 to grass_5, bank_top and bank_bottom come
-from the pack (the banks are recoloured to the darker grass). The water
-and the colours of the other sprites are based on the pack's palette.
+Used for the ground: grass_*, sand_*, bank_top, bank_bottom and the
+bank_*_desert pictures come from the pack (sand and the banks are
+recoloured). The water and the colours of the other sprites are based on
+the pack's palette.

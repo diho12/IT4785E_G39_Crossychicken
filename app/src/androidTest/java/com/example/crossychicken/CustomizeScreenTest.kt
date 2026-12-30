@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.crossychicken.game.model.ChickenSkin
+import com.example.crossychicken.game.model.GameMap
 import com.example.crossychicken.ui.CustomizeScreen
 import com.example.crossychicken.ui.theme.CrossyChickenTheme
 import org.junit.Assert.assertEquals
@@ -29,6 +30,7 @@ class CustomizeScreenTest {
 
     private var selected by mutableStateOf(ChickenSkin.CLASSIC)
     private var owned by mutableStateOf(setOf(ChickenSkin.CLASSIC, ChickenSkin.COCOA))
+    private var map by mutableStateOf(GameMap.MEADOW)
     private val bought = mutableListOf<ChickenSkin>()
 
     private fun showScreen(coins: Int) = composeRule.setContent {
@@ -37,8 +39,10 @@ class CustomizeScreenTest {
                 selected = selected,
                 owned = owned,
                 coins = coins,
+                map = map,
                 onSelect = { selected = it },
                 onBuy = { bought += it },
+                onSelectMap = { map = it },
                 onDone = {}
             )
         }
@@ -59,6 +63,17 @@ class CustomizeScreenTest {
         assertEquals(ChickenSkin.COCOA, selected)
         composeRule.onNodeWithText("Cocoa").assertIsSelected()
         composeRule.onNodeWithText("Classic").assertIsNotSelected()
+    }
+
+    @Test
+    fun customizeScreen_MapTapped_IsSelected() {
+        showScreen(coins = 0)
+
+        composeRule.onNodeWithText("Map").performClick()
+        tapCard("Snow")
+
+        assertEquals(GameMap.SNOW, map)
+        composeRule.onNodeWithText("Snow").assertIsSelected()
     }
 
     @Test

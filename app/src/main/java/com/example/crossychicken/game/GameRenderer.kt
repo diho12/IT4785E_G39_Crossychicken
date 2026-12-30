@@ -10,8 +10,10 @@ import android.graphics.RectF
 import android.os.SystemClock
 import com.example.crossychicken.game.model.ChickenSkin
 import com.example.crossychicken.game.model.ExpressPhase
+import com.example.crossychicken.game.model.GameMap
 import com.example.crossychicken.game.model.Lane
 import com.example.crossychicken.game.model.LaneType
+import com.example.crossychicken.game.model.LogType
 import kotlin.math.roundToInt
 
 /** Draws the game world in layers: ground, road markings and river banks, then everything on it. */
@@ -22,6 +24,8 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
     private val sinkingBounds = RectF()
 
     @Volatile var skin = ChickenSkin.CLASSIC
+
+    @Volatile var map = GameMap.MEADOW
     private var width = 0
     private var height = 0
     private var cell = 0f
@@ -30,9 +34,10 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
         this.width = width
         this.height = height
         cell = width / engine.cols.toFloat()
-        canvas.drawColor(GRASS_COLOR)
+        val map = map // the same one for the whole frame
+        canvas.drawColor(map.art.groundColor)
         if (cell <= 0f) return
-        sprites.prepare(cell, engine.cols)
+        sprites.prepare(cell, engine.cols, map)
 
         val first = engine.cameraRow.toInt() - 1
         val rows = first..first + (height / cell).toInt() + 3
@@ -110,7 +115,7 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
     private fun drawGround(canvas: Canvas, lane: Lane) {
         val top = rowTop(lane.row).toFloat()
         when (lane.type) {
-            LaneType.GRASS -> canvas.drawBitmap(sprites.grassRow(lane.row), 0f, top, null)
+            LaneType.GROUND -> canvas.drawBitmap(sprites.groundRow(lane.row), 0f, top, null)
 
             LaneType.ROAD, LaneType.EXPRESS ->
                 canvas.drawBitmap(sprites.roadRow(lane.row), 0f, top, null)
@@ -139,11 +144,11 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
 
             upperIsRoad -> drawEdgeLine(canvas, y - pixels(2))
 
-            // the banks reach two pixels into the grass on both sides
-            lower.type == LaneType.RIVER && upper.type == LaneType.GRASS ->
+            // the banks reach two pixels into the ground on both sides
+            lower.type == LaneType.RIVER && upper.type == LaneType.GROUND ->
                 canvas.drawBitmap(sprites.bankTop, 0f, (y - pixels(2)).toFloat(), null)
 
-            lower.type == LaneType.GRASS && upper.type == LaneType.RIVER ->
+            lower.type == LaneType.GROUND && upper.type == LaneType.RIVER ->
                 canvas.drawBitmap(sprites.bankBottom, 0f, (y - pixels(3)).toFloat(), null)
         }
     }
@@ -173,9 +178,9 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
         val top = rowTop(lane.row)
         val middle = top + (cell * (1f - SPRITE_HEIGHT) / 2f).roundToInt()
         when (lane.type) {
-            LaneType.GRASS -> {
+            LaneType.GROUND -> {
                 for (column in lane.obstacles) {
-                    drawSprite(canvas, sprites.tree(lane.row, column), column.toFloat(), top)
+                    drawSprite(canvas, sprites.obstacle(lane.row, column), column.toFloat(), top)
                 }
                 val coin = sprites.coin(SystemClock.uptimeMillis())
                 for (column in lane.coins) drawSprite(canvas, coin, column.toFloat(), top)
@@ -187,6 +192,12 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
 
             LaneType.RIVER -> for (log in lane.logs) {
                 drawSprite(canvas, sprites.log(log.type, log.length), log.x, middle)
+                val floating = sprites.floating
+                if (floating != null && log.type == LogType.BARK) {
+                    // in the gap after the log, and out of sight when it starts over
+                    val x = (log.x + log.length + FLOATING_GAP + 1f).mod(lane.loop) - 1f
+                    drawSprite(canvas, floating, x, top)
+                }
             }
         }
     }
@@ -205,9 +216,11 @@ class GameRenderer(context: Context, private val engine: GameEngine) {
         const val BLINK_SECONDS = 0.25f
         const val BLINK_OFF = 0.07f
 
+        /** Between a log and what floats behind it, in cells; the narrowest gap is 1.3 cells. */
+        const val FLOATING_GAP = 0.15f
+
         /** Size of the sinking chicken in the first steps of the splash, in cells. */
         val SINKING_SIZES = listOf(1f, 0.8f, 0.55f)
-        val GRASS_COLOR = Color.parseColor("#74A333")
         val LINE_WHITE = Color.parseColor("#F0E8DC")
         val LINE_YELLOW = Color.parseColor("#FFDE82")
     }

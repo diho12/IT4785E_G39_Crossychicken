@@ -38,5 +38,5 @@
 ### Phase 2 (Mở rộng & Hoàn thiện)
 - [ ] **[Partial]** Âm thanh (SFX nhảy, va chạm, nhạc nền) + nút bật/tắt âm thanh *(đã có SFX `hop`/`hit`/`splash`/`coin`/`rev` và nút Sound On/Off; chưa có nhạc nền)*.
 - [x] Thu thập xu (Coins) và hệ thống chọn/mở khóa skin nhân vật *(5 chú gà)*.
-- [ ] Thêm loại địa hình & chướng ngại vật mới (đường ray tàu hỏa, hiệu ứng thời tiết/ngày-đêm).
+- [ ] **[Partial]** Thêm loại địa hình & chướng ngại vật mới (đường ray tàu hỏa, hiệu ứng thời tiết/ngày-đêm) *(đã có làn cao tốc và bản đồ sa mạc, tuyết; chưa có tàu hỏa, thời tiết)*.
 - [ ] **[Partial]** Cải thiện animation (hiệu ứng nhảy, va chạm) và tối ưu độ khó theo điểm số *(camera tự cuộn có tăng tốc theo `bestRow`; đã có animation khi chết và xu quay; chưa có animation nhảy, chưa scale tốc độ xe/mật độ vật cản theo điểm)*.

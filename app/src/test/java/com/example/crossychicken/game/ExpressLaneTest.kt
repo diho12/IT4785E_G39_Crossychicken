@@ -11,7 +11,7 @@ import org.junit.Test
 class ExpressLaneTest {
 
     @Test
-    fun expressLanes_Generated_AlwaysComeAfterGrass() {
+    fun expressLanes_Generated_AlwaysComeAfterGround() {
         val engines = (0 until MAPS).map { seed -> engine(seed, rows = 200) }
         val expressLanes = engines.flatMap { engine ->
             engine.lanes.values.filter { it.type == LaneType.EXPRESS }.map { engine to it }
@@ -19,7 +19,7 @@ class ExpressLaneTest {
 
         assertTrue(expressLanes.isNotEmpty())
         expressLanes.forEach { (engine, lane) ->
-            assertEquals(LaneType.GRASS, engine.lanes.getValue(lane.row - 1).type)
+            assertEquals(LaneType.GROUND, engine.lanes.getValue(lane.row - 1).type)
         }
     }
 
